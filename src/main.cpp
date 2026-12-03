@@ -47,14 +47,21 @@ void sendeJson(const String& json) {
   server.send(200, "application/json", json);
 }
 
+// Text als JSON-String in Anfuehrungszeichen (" im Text wird zu ')
+String jsonText(const char* text) {
+  String escaped = text;
+  escaped.replace("\"", "'");
+  return "\"" + escaped + "\"";
+}
+
+const char* jsonBool(bool wert) { return wert ? "true" : "false"; }
+
 void antworte(const Antwort& a) {
-  String t = a.text;
-  t.replace("\"", "'");
-  sendeJson(String("{\"ok\":") + (a.ok ? "true" : "false") + ",\"text\":\"" + t + "\"}");
+  sendeJson(String("{\"ok\":") + jsonBool(a.ok) + ",\"text\":" + jsonText(a.text) + "}");
 }
 
 void sendeFehler(const char* grund) {
-  sendeJson(String("{\"ok\":false,\"grund\":\"") + grund + "\"}");
+  sendeJson(String("{\"ok\":false,\"grund\":") + jsonText(grund) + "}");
 }
 
 Schranke* schrankeAusAnfrage() {
@@ -64,15 +71,13 @@ Schranke* schrankeAusAnfrage() {
 }
 
 String schrankeJson(Schranke& s) {
-  String meldung = s.meldung();
-  meldung.replace("\"", "'");
-  String json = "{\"zustand\":\"";
-  json += zustandText(s.zustand());
-  json += "\",\"meldung\":\"";  json += meldung;
-  json += "\",\"typ\":\"";      json += s.typ();
-  json += "\",\"kz\":\"";       json += s.kz();
-  json += "\",\"offen\":";      json += s.zustand() == Zustand::OFFEN ? "true" : "false";
-  json += ",\"hilfe\":";        json += s.zustand() == Zustand::HILFE ? "true" : "false";
+  String json = "{\"zustand\":";
+  json += jsonText(zustandText(s.zustand()));
+  json += ",\"meldung\":";  json += jsonText(s.meldung());
+  json += ",\"typ\":";      json += jsonText(s.typ());
+  json += ",\"kz\":";       json += jsonText(s.kz());
+  json += ",\"offen\":";    json += jsonBool(s.zustand() == Zustand::OFFEN);
+  json += ",\"hilfe\":";    json += jsonBool(s.zustand() == Zustand::HILFE);
   json += "}";
   return json;
 }
@@ -117,10 +122,10 @@ void handleFahrzeuge() {
     const Fahrzeug& f = kasse.platz(i);
     if (f.kz[0] == '\0') continue;
     if (!erstes) json += ",";
-    json += "{\"kz\":\"";        json += f.kz;
-    json += "\",\"ein\":";       json += f.einfahrt;
-    json += ",\"manuell\":";     json += f.manuell ? "true" : "false";
-    json += ",\"bezahlt\":";     json += f.bezahlt ? "true" : "false";
+    json += "{\"kz\":";        json += jsonText(f.kz);
+    json += ",\"ein\":";       json += f.einfahrt;
+    json += ",\"manuell\":";   json += jsonBool(f.manuell);
+    json += ",\"bezahlt\":";   json += jsonBool(f.bezahlt);
     json += ",\"gebuehr\":";     json += kasse.gebuehr(f);
     json += "}";
     erstes = false;
