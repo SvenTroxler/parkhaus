@@ -7,6 +7,10 @@
 #include "parameter.h"
 #include "kennzeichen.h"
 
+// Zahlarten (Parameter "art" der Web-Schnittstelle, AK 3.2)
+#define ZAHLART_KREDITKARTE "kreditkarte"
+#define ZAHLART_TWINT       "twint"
+
 struct Fahrzeug {
   char kz[KZ_LAENGE];      // leer = Platz frei
   uint32_t einfahrt;       // Unix-Zeit (Sekunden)
@@ -30,7 +34,7 @@ class Kasse : public IKasse {
   bool ausfahren(const char* kz) override;
 
   // Kasse (Weboberflaeche /kasse)
-  // art: "kreditkarte" oder "twint", erfolgreich: Ergebnis des (simulierten) Terminals
+  // art: ZAHLART_KREDITKARTE oder ZAHLART_TWINT, erfolgreich: Ergebnis des (simulierten) Terminals
   KassenErgebnis zahlen(const char* eingabeKz, const char* art, bool erfolgreich, uint32_t* betrag);
   // Testmodus (TF-09, TF-20): Einfahrtszeit auf "jetzt - minuten" setzen
   KassenErgebnis setzeEinfahrtszeit(const char* eingabeKz, uint32_t minutenZurueck);
@@ -42,6 +46,7 @@ class Kasse : public IKasse {
 
  private:
   Fahrzeug* findeVeraenderbar(const char* kz);
+  KassenErgebnis findeUnbezahlt(const char* eingabeKz, Fahrzeug** fahrzeug);
 
   IUhr& uhr_;
   IProtokoll& protokoll_;

@@ -68,14 +68,27 @@ bool Kasse::ausfahren(const char* kz) {
   return true;
 }
 
-KassenErgebnis Kasse::zahlen(const char* eingabeKz, const char* art, bool erfolgreich, uint32_t* betrag) {
+// Gemeinsamer Anfang von zahlen() und setzeEinfahrtszeit():
+// Kennzeichen pruefen, Fahrzeug suchen, darf noch nicht bezahlt sein.
+KassenErgebnis Kasse::findeUnbezahlt(const char* eingabeKz, Fahrzeug** fahrzeug) {
   char kz[KZ_LAENGE];
   if (!normalisiereKennzeichen(eingabeKz, kz, sizeof(kz))) return KassenErgebnis::UNGUELTIG;
   Fahrzeug* f = findeVeraenderbar(kz);
   if (!f) return KassenErgebnis::UNBEKANNT;
   if (f->bezahlt) return KassenErgebnis::BEREITS_BEZAHLT;
-  if (!art || (strcmp(art, "kreditkarte") != 0 && strcmp(art, "twint") != 0))
-    return KassenErgebnis::ZAHLART;                              // AK 3.2
+  *fahrzeug = f;
+  return KassenErgebnis::OK;
+}
+
+static bool istGueltigeZahlart(const char* art) {               // AK 3.2
+  return art && (strcmp(art, ZAHLART_KREDITKARTE) == 0 || strcmp(art, ZAHLART_TWINT) == 0);
+}
+
+KassenErgebnis Kasse::zahlen(const char* eingabeKz, const char* art, bool erfolgreich, uint32_t* betrag) {
+  Fahrzeug* f = nullptr;
+  KassenErgebnis ergebnis = findeUnbezahlt(eingabeKz, &f);
+  if (ergebnis != KassenErgebnis::OK) return ergebnis;
+  if (!istGueltigeZahlart(art)) return KassenErgebnis::ZAHLART;
 
   // Simulierte Zahlung "fehlgeschlagen": Status bleibt "nicht bezahlt" (TF-12)
   if (!erfolgreich) return KassenErgebnis::ZAHLUNG_FEHLGESCHLAGEN;
@@ -85,17 +98,15 @@ KassenErgebnis Kasse::zahlen(const char* eingabeKz, const char* art, bool erfolg
   if (betrag) *betrag = f->betrag;
 
   char text[64];
-  snprintf(text, sizeof(text), "Bezahlt %s: %lu Rappen (%s)", kz, (unsigned long)f->betrag, art);
+  snprintf(text, sizeof(text), "Bezahlt %s: %lu Rappen (%s)", f->kz, (unsigned long)f->betrag, art);
   protokoll_.schreibe(text);
   return KassenErgebnis::OK;
 }
 
 KassenErgebnis Kasse::setzeEinfahrtszeit(const char* eingabeKz, uint32_t minutenZurueck) {
-  char kz[KZ_LAENGE];
-  if (!normalisiereKennzeichen(eingabeKz, kz, sizeof(kz))) return KassenErgebnis::UNGUELTIG;
-  Fahrzeug* f = findeVeraenderbar(kz);
-  if (!f) return KassenErgebnis::UNBEKANNT;
-  if (f->bezahlt) return KassenErgebnis::BEREITS_BEZAHLT;
-  f->einfahrt = uhr_.unixZeit() - minutenZurueck * 60;
+  Fahrzeug* f = nullptr;
+  KassenErgebnis ergebnis = findeUnbezahlt(eingabeKz, &f);
+  if (ergebnis != KassenErgebnis::OK) return ergebnis;
+  f->einfahrt = uhr_.unixZeit() - minutenZurueck * SEKUNDEN_PRO_MINUTE;
   return KassenErgebnis::OK;
 }
