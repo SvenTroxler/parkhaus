@@ -4,6 +4,9 @@
 
 #include "parameter.h"
 
+// Serieller Monitor (gleicher Wert wie monitor_speed in platformio.ini)
+#define SERIAL_BAUDRATE 115200
+
 // WLAN: Der Pico spannt selbst das Test-WLAN auf -> http://192.168.42.1
 #define WLAN_SSID     "Parkhaus-Troxler-Traut"
 #define WLAN_PASSWORT "parkhaus123"   // mind. 8 Zeichen

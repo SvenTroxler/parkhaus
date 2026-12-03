@@ -25,14 +25,19 @@ class ServoAntrieb : public ISchrankenAntrieb {
 // Anfrage mitgeschickt (Parameter t) und mit millis() fortgeschrieben.
 class PicoUhr : public IUhr {
  public:
+  // Aeltere Zeitangaben (vor Nov. 2023) sind sicher falsch und werden ignoriert
+  static const uint32_t MIN_GUELTIGE_UNIXZEIT = 1700000000UL;
+  // Kleine Abweichungen (Netzwerk-Laufzeit) korrigieren wir nicht, sonst "springt" die Uhr
+  static const uint32_t MAX_ABWEICHUNG_S = 3;
+
   uint32_t unixZeit() override { return zeitBasis_ + millis() / 1000; }
   uint32_t laufzeitMs() override { return millis(); }
 
   void setzeUnixZeit(uint32_t t) {
-    if (t < 1700000000UL) return;
+    if (t < MIN_GUELTIGE_UNIXZEIT) return;
     uint32_t neu = t - millis() / 1000;
     uint32_t diff = neu > zeitBasis_ ? neu - zeitBasis_ : zeitBasis_ - neu;
-    if (!gesetzt_ || diff > 3) {
+    if (!gesetzt_ || diff > MAX_ABWEICHUNG_S) {
       zeitBasis_ = neu;
       gesetzt_ = true;
     }
