@@ -12,6 +12,19 @@
 #define MELDUNG_UNBEKANNT     "Fahrzeug unbekannt – bitte Hilfe-Taste drücken"         // TF-15
 #define MELDUNG_STOERUNG      "Störung – Kasse nicht erreichbar"                       // TF-16
 #define MELDUNG_BESETZT       "BESETZT – Parkhaus voll"                                // TF-19
+#define MELDUNG_WILLKOMMEN    "Willkommen – bitte vorfahren"                           // AK 5.1
+#define MELDUNG_VORFAHREN     "Bitte vorfahren"
+#define MELDUNG_HILFE         "Personal wurde benachrichtigt – bitte warten"           // AK 6.2
+#define MELDUNG_UNGUELTIG     "Ungültiges Kennzeichen – Format z.B. ZH 123456"
+#define MELDUNG_SCHON_OFFEN   "Schranke ist bereits offen"
+#define MELDUNG_ERST_DURCHFAHREN "Schranke ist offen – zuerst durchfahren"
+#define MELDUNG_GESCHLOSSEN   "Schranke geschlossen"
+#define MELDUNG_NICHT_OFFEN   "Schranke ist nicht offen"
+
+// Art der Meldung (steuert die Farbe auf dem Display / der Webseite)
+#define TYP_INFO   "info"
+#define TYP_OK     "ok"
+#define TYP_FEHLER "fehler"
 
 enum class Zustand { BEREIT, NICHT_ERKANNT, HILFE, OFFEN, GESPERRT };
 const char* zustandText(Zustand z);   // "bereit", "nicht_erkannt", ... (Web-Schnittstelle)
@@ -43,11 +56,12 @@ class Schranke {
   Zustand zustand() const { return zustand_; }
   bool offen() const { return zustand_ == Zustand::OFFEN; }
   const char* meldung();                // im Zustand BEREIT die Standardmeldung (AK 5.1)
-  const char* typ() const;              // "info", "ok", "fehler"
+  const char* typ() const;              // TYP_INFO, TYP_OK, TYP_FEHLER
   const char* kz() const { return kz_; }
 
  private:
   void melde(Zustand z, const char* text, const char* typ);
+  void zuruecksetzen();                 // Grundstellung: zu, bereit
   bool verarbeite(const char* eingabe, bool manuell);
 
   const char* id_;
@@ -59,7 +73,7 @@ class Schranke {
 
   Zustand zustand_ = Zustand::BEREIT;
   char meldung_[160] = {0};
-  const char* typ_ = "info";
+  const char* typ_ = TYP_INFO;
   char kz_[KZ_LAENGE] = {0};            // letztes Kennzeichen
   uint32_t seit_ = 0;                   // laufzeitMs() beim letzten Zustandswechsel
 };
