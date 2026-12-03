@@ -63,6 +63,8 @@ class Schranke {
   void melde(Zustand z, const char* text, const char* typ);
   void zuruecksetzen();                 // Grundstellung: zu, bereit
   bool verarbeite(const char* eingabe, bool manuell);
+  void verarbeiteEinfahrt(const char* kz, bool manuell);
+  void verarbeiteAusfahrt(const char* kz);
 
   const char* id_;
   bool einfahrt_;

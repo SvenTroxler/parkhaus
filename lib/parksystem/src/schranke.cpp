@@ -49,46 +49,51 @@ bool Schranke::verarbeite(const char* eingabe, bool manuell) {
     return false;
   }
   strncpy(kz_, kz, sizeof(kz_) - 1);
+
+  if (einfahrt_) verarbeiteEinfahrt(kz, manuell);
+  else           verarbeiteAusfahrt(kz);
+  return true;
+}
+
+void Schranke::verarbeiteEinfahrt(const char* kz, bool manuell) {
   char text[sizeof(meldung_)];
-
-  if (einfahrt_) {
-    switch (kasse_.einfahren(kz, manuell)) {
-      case Einfahrt::OK:                                                     // AK 1.2, 2.1
-        snprintf(text, sizeof(text), "%s – bitte einfahren", kz);
-        melde(Zustand::OFFEN, text, TYP_OK);
-        break;
-      case Einfahrt::BEREITS_IM_PARKHAUS:                                    // TF-08
-        snprintf(text, sizeof(text), "%s ist bereits im Parkhaus – bitte Hilfe-Taste drücken", kz);
-        melde(Zustand::GESPERRT, text, TYP_FEHLER);
-        break;
-      case Einfahrt::VOLL:                                                   // AK 5.3
-        melde(Zustand::GESPERRT, MELDUNG_BESETZT, TYP_FEHLER);
-        break;
-      case Einfahrt::NICHT_ERREICHBAR:                                       // sicherer Zustand
-        melde(Zustand::GESPERRT, MELDUNG_STOERUNG, TYP_FEHLER);
-        break;
-    }
-    return true;
+  switch (kasse_.einfahren(kz, manuell)) {
+    case Einfahrt::OK:                                                     // AK 1.2, 2.1
+      snprintf(text, sizeof(text), "%s – bitte einfahren", kz);
+      melde(Zustand::OFFEN, text, TYP_OK);
+      break;
+    case Einfahrt::BEREITS_IM_PARKHAUS:                                    // TF-08
+      snprintf(text, sizeof(text), "%s ist bereits im Parkhaus – bitte Hilfe-Taste drücken", kz);
+      melde(Zustand::GESPERRT, text, TYP_FEHLER);
+      break;
+    case Einfahrt::VOLL:                                                   // AK 5.3
+      melde(Zustand::GESPERRT, MELDUNG_BESETZT, TYP_FEHLER);
+      break;
+    case Einfahrt::NICHT_ERREICHBAR:                                       // sicherer Zustand
+      melde(Zustand::GESPERRT, MELDUNG_STOERUNG, TYP_FEHLER);
+      break;
   }
+}
 
-  // Display-Texte gemaess Testkonzept V1.1 / Testprotokoll
-  switch (kasse_.bezahlstatus(kz, nullptr)) {                                // AK 4.1
-    case Bezahlstatus::UNBEKANNT:                                            // TF-15 (F-04)
+// Ausfahrt nur, wenn die Kasse "bezahlt" meldet (AK 4.1)
+void Schranke::verarbeiteAusfahrt(const char* kz) {
+  char text[sizeof(meldung_)];
+  switch (kasse_.bezahlstatus(kz, nullptr)) {
+    case Bezahlstatus::UNBEKANNT:                                          // TF-15 (F-04)
       melde(Zustand::GESPERRT, MELDUNG_UNBEKANNT, TYP_FEHLER);
       break;
-    case Bezahlstatus::NICHT_BEZAHLT:                                        // AK 4.3, TF-07a, TF-14
+    case Bezahlstatus::NICHT_BEZAHLT:                                      // AK 4.3, TF-07a, TF-14
       melde(Zustand::GESPERRT, MELDUNG_NICHT_BEZAHLT, TYP_FEHLER);
       break;
-    case Bezahlstatus::BEZAHLT:                                              // AK 4.2
+    case Bezahlstatus::BEZAHLT:                                            // AK 4.2
       kasse_.ausfahren(kz);
       snprintf(text, sizeof(text), "%s – gute Fahrt!", kz);
       melde(Zustand::OFFEN, text, TYP_OK);
       break;
-    case Bezahlstatus::NICHT_ERREICHBAR:                                     // TF-16
+    case Bezahlstatus::NICHT_ERREICHBAR:                                   // TF-16
       melde(Zustand::GESPERRT, MELDUNG_STOERUNG, TYP_FEHLER);
       break;
   }
-  return true;
 }
 
 Antwort Schranke::kamera(const char* eingabe) {
