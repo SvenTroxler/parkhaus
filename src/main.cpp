@@ -156,16 +156,19 @@ void handleTestEinfahrtszeit() {
 // ---------------------------------------------------------------------------
 // Setup / Loop
 // ---------------------------------------------------------------------------
-void setup() {
-  Serial.begin(SERIAL_BAUDRATE);
-
+void starteSchranken() {
   antriebEin.begin();
   antriebAus.begin();
   for (auto& s : schranken) s.start();   // Schranke zu
+}
 
+// Der Pico spannt selbst das WLAN auf (Access Point)
+void starteWlan() {
   WiFi.mode(WIFI_AP);
   WiFi.softAP(WLAN_SSID, WLAN_PASSWORT);
+}
 
+void registriereRouten() {
   server.on("/", HTTP_GET, []() { server.send(200, "text/html; charset=utf-8", SCHRANKEN_SEITE); });
   server.on("/kasse", HTTP_GET, []() { server.send(200, "text/html; charset=utf-8", KASSE_SEITE); });
   server.on("/api/status", handleStatus);
@@ -183,8 +186,14 @@ void setup() {
   server.on("/api/zahlen", handleZahlen);
   server.on("/api/test/einfahrtszeit", handleTestEinfahrtszeit);
   server.onNotFound([]() { server.send(404, "text/plain", "Nicht gefunden"); });
-  server.begin();
+}
 
+void setup() {
+  Serial.begin(SERIAL_BAUDRATE);
+  starteSchranken();
+  starteWlan();
+  registriereRouten();
+  server.begin();
   Serial.printf("Parkhaus bereit: WLAN \"%s\", http://%s\n", WLAN_SSID, WiFi.softAPIP().toString().c_str());
 }
 
