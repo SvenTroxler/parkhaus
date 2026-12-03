@@ -28,10 +28,12 @@ ServoAntrieb antriebEin(PIN_SERVO_EIN);
 ServoAntrieb antriebAus(PIN_SERVO_AUS);
 
 Kasse kasse(uhr, protokoll);
-Schranke seiten[2] = {
+Schranke schranken[] = {
   Schranke("ein", true,  antriebEin, kasse, uhr, protokoll),
   Schranke("aus", false, antriebAus, kasse, uhr, protokoll),
 };
+Schranke& schrankeEin = schranken[0];
+Schranke& schrankeAus = schranken[1];
 
 // ---------------------------------------------------------------------------
 // Hilfsfunktionen Web
@@ -55,31 +57,31 @@ void sendeFehler(const char* grund) {
   sendeJson(String("{\"ok\":false,\"grund\":\"") + grund + "\"}");
 }
 
-Schranke* seiteAusAnfrage() {
+Schranke* schrankeAusAnfrage() {
   String id = server.arg("seite");
-  for (auto& s : seiten) if (id == s.id()) return &s;
+  for (auto& s : schranken) if (id == s.id()) return &s;
   return nullptr;
 }
 
-String seiteJson(Schranke& s) {
+String schrankeJson(Schranke& s) {
   String meldung = s.meldung();
   meldung.replace("\"", "'");
-  String j = "{\"zustand\":\"";
-  j += zustandText(s.zustand());
-  j += "\",\"meldung\":\"";  j += meldung;
-  j += "\",\"typ\":\"";      j += s.typ();
-  j += "\",\"kz\":\"";       j += s.kz();
-  j += "\",\"offen\":";      j += s.zustand() == Zustand::OFFEN ? "true" : "false";
-  j += ",\"hilfe\":";        j += s.zustand() == Zustand::HILFE ? "true" : "false";
-  j += "}";
-  return j;
+  String json = "{\"zustand\":\"";
+  json += zustandText(s.zustand());
+  json += "\",\"meldung\":\"";  json += meldung;
+  json += "\",\"typ\":\"";      json += s.typ();
+  json += "\",\"kz\":\"";       json += s.kz();
+  json += "\",\"offen\":";      json += s.zustand() == Zustand::OFFEN ? "true" : "false";
+  json += ",\"hilfe\":";        json += s.zustand() == Zustand::HILFE ? "true" : "false";
+  json += "}";
+  return json;
 }
 
 // Schranken-Aktion ausfuehren: Seite suchen, Aktion aufrufen, Antwort senden
 template <typename F>
 void schrankenAktion(F aktion) {
   zeitAusAnfrage();
-  Schranke* s = seiteAusAnfrage();
+  Schranke* s = schrankeAusAnfrage();
   if (!s) return antworte({false, "Seite fehlt"});
   antworte(aktion(*s));
 }
@@ -90,13 +92,13 @@ void schrankenAktion(F aktion) {
 // GET /api/status
 void handleStatus() {
   zeitAusAnfrage();
-  String j = "{\"frei\":";
-  j += kasse.freiePlaetze();
-  j += ",\"kapazitaet\":";  j += KAPAZITAET;
-  j += ",\"ein\":";         j += seiteJson(seiten[0]);
-  j += ",\"aus\":";         j += seiteJson(seiten[1]);
-  j += "}";
-  sendeJson(j);
+  String json = "{\"frei\":";
+  json += kasse.freiePlaetze();
+  json += ",\"kapazitaet\":";  json += KAPAZITAET;
+  json += ",\"ein\":";         json += schrankeJson(schrankeEin);
+  json += ",\"aus\":";         json += schrankeJson(schrankeAus);
+  json += "}";
+  sendeJson(json);
 }
 
 // ---------------------------------------------------------------------------
@@ -105,26 +107,26 @@ void handleStatus() {
 // GET /api/fahrzeuge
 void handleFahrzeuge() {
   zeitAusAnfrage();
-  String s = "{\"jetzt\":";
-  s += kasse.jetzt();
-  s += ",\"kapazitaet\":";   s += KAPAZITAET;
-  s += ",\"frei\":";         s += kasse.freiePlaetze();
-  s += ",\"fahrzeuge\":[";
+  String json = "{\"jetzt\":";
+  json += kasse.jetzt();
+  json += ",\"kapazitaet\":";   json += KAPAZITAET;
+  json += ",\"frei\":";         json += kasse.freiePlaetze();
+  json += ",\"fahrzeuge\":[";
   bool erstes = true;
   for (int i = 0; i < KAPAZITAET; i++) {
     const Fahrzeug& f = kasse.platz(i);
     if (f.kz[0] == '\0') continue;
-    if (!erstes) s += ",";
-    s += "{\"kz\":\"";        s += f.kz;
-    s += "\",\"ein\":";       s += f.einfahrt;
-    s += ",\"manuell\":";     s += f.manuell ? "true" : "false";
-    s += ",\"bezahlt\":";     s += f.bezahlt ? "true" : "false";
-    s += ",\"gebuehr\":";     s += kasse.gebuehr(f);
-    s += "}";
+    if (!erstes) json += ",";
+    json += "{\"kz\":\"";        json += f.kz;
+    json += "\",\"ein\":";       json += f.einfahrt;
+    json += ",\"manuell\":";     json += f.manuell ? "true" : "false";
+    json += ",\"bezahlt\":";     json += f.bezahlt ? "true" : "false";
+    json += ",\"gebuehr\":";     json += kasse.gebuehr(f);
+    json += "}";
     erstes = false;
   }
-  s += "]}";
-  sendeJson(s);
+  json += "]}";
+  sendeJson(json);
 }
 
 // POST /api/zahlen?kz=..&art=kreditkarte|twint&ergebnis=ok|fehler  (US3)
@@ -154,7 +156,7 @@ void setup() {
 
   antriebEin.begin();
   antriebAus.begin();
-  for (auto& s : seiten) s.start();   // Schranke zu
+  for (auto& s : schranken) s.start();   // Schranke zu
 
   WiFi.mode(WIFI_AP);
   WiFi.softAP(WLAN_SSID, WLAN_PASSWORT);
@@ -183,5 +185,5 @@ void setup() {
 
 void loop() {
   server.handleClient();
-  for (auto& s : seiten) s.tick();
+  for (auto& s : schranken) s.tick();
 }
