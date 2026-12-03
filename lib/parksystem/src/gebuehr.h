@@ -9,16 +9,20 @@
 #include <stdint.h>
 #include "parameter.h"
 
+// Anzahl angefangener Stunden, z.B. 0 -> 0, 1 -> 1, 60 -> 1, 61 -> 2
+inline uint32_t angefangeneStunden(uint32_t minuten) {
+  return (minuten + MINUTEN_PRO_STUNDE - 1) / MINUTEN_PRO_STUNDE;
+}
+
 inline uint32_t berechneGebuehrRappen(uint32_t parkdauerSekunden) {
-  uint32_t minuten = parkdauerSekunden / 60;
-  if (minuten == 0) minuten = 1;
+  uint32_t minuten = parkdauerSekunden / SEKUNDEN_PRO_MINUTE;
+  if (minuten == 0) minuten = 1;                       // erste Minute zaehlt bereits
 
-  uint32_t tage = minuten / 1440;
-  uint32_t rest = minuten % 1440;
-  uint32_t stunden = (rest + 59) / 60;
+  uint32_t ganzeTage         = minuten / MINUTEN_PRO_TAG;
+  uint32_t minutenLetzterTag = minuten % MINUTEN_PRO_TAG;
 
-  uint32_t restBetrag = stunden * TARIF_PRO_STUNDE;
-  if (restBetrag > TARIF_MAX_PRO_TAG) restBetrag = TARIF_MAX_PRO_TAG;
+  uint32_t betragLetzterTag = angefangeneStunden(minutenLetzterTag) * TARIF_PRO_STUNDE;
+  if (betragLetzterTag > TARIF_MAX_PRO_TAG) betragLetzterTag = TARIF_MAX_PRO_TAG;
 
-  return tage * TARIF_MAX_PRO_TAG + restBetrag;
+  return ganzeTage * TARIF_MAX_PRO_TAG + betragLetzterTag;
 }
