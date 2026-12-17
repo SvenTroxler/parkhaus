@@ -4,6 +4,8 @@
 
 #include <Arduino.h>
 #include <Servo.h>
+#include <HTTPClient.h>
+#include <WiFi.h>
 
 #include "config.h"
 #include "schnittstellen.h"
@@ -46,6 +48,42 @@ class PicoUhr : public IUhr {
  private:
   uint32_t zeitBasis_ = 0;   // Unix-Zeit bei millis() == 0
   bool gesetzt_ = false;
+};
+
+// HTTP-Client fuer die Kassen-Schnittstelle (nur Variante "zwei Picos").
+// Uebersetzt HTTPClient-Fehler in HttpFehler; die Auswertung macht HttpKasse.
+class PicoHttpClient : public IHttpClient {
+ public:
+  PicoHttpClient(const char* basisUrl, uint16_t timeoutMs) : basisUrl_(basisUrl), timeoutMs_(timeoutMs) {}
+
+  HttpAntwort anfrage(const char* methode, const char* pfad, const char* jsonBody) override {
+    HttpAntwort a;
+    if (WiFi.status() != WL_CONNECTED) { a.fehler = HttpFehler::NICHT_ERREICHBAR; return a; }
+    WiFiClient client;
+    HTTPClient http;
+    http.setTimeout(timeoutMs_);
+    if (!http.begin(client, String(basisUrl_) + pfad)) { a.fehler = HttpFehler::NICHT_ERREICHBAR; return a; }
+    int code;
+    if (jsonBody) {
+      http.addHeader("Content-Type", "application/json");
+      code = http.POST(String(jsonBody));
+    } else {
+      code = http.GET();
+    }
+    if (code == HTTPC_ERROR_READ_TIMEOUT) a.fehler = HttpFehler::TIMEOUT;
+    else if (code < 0)                    a.fehler = HttpFehler::NICHT_ERREICHBAR;
+    else {
+      a.status = code;
+      snprintf(a.body, sizeof(a.body), "%s", http.getString().c_str());
+    }
+    http.end();
+    (void)methode;
+    return a;
+  }
+
+ private:
+  const char* basisUrl_;
+  uint16_t timeoutMs_;
 };
 
 // Protokoll: serieller Monitor

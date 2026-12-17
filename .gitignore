@@ -4,3 +4,11 @@
 .vscode/launch.json
 .vscode/ipch
 
+
+# A07-01 Schnittstellentests (erzeugte Dateien)
+tools/kassen-simulator/kassen_simulator
+tools/kassen-simulator/kassen_simulator.exe
+tests/schnittstelle/simulator.log
+tests/schnittstelle/testergebnisse.json
+__pycache__/
+docs/abgabe/*.html

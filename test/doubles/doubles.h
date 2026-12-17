@@ -3,6 +3,7 @@
 // Werden von allen Testprogrammen in test/test_*/ verwendet.
 
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include "schnittstellen.h"
 
@@ -145,4 +146,75 @@ class SpyKasse : public IKasse {
 
  private:
   IKasse& echt_;
+};
+
+// ---------------------------------------------------------------------------
+// Spy-Protokoll: merkt sich alle geschriebenen Zeilen.
+// So laesst sich pruefen, dass eine Stoerung der Kasse protokolliert wird.
+// ---------------------------------------------------------------------------
+class MerkProtokoll : public IProtokoll {
+ public:
+  void schreibe(const char* text) override {
+    anzahl++;
+    size_t n = strlen(alles);
+    snprintf(alles + n, sizeof(alles) - n, "%s\n", text);
+  }
+  bool enthaelt(const char* teil) const { return strstr(alles, teil) != nullptr; }
+  void leeren() { alles[0] = '\0'; anzahl = 0; }
+
+  int anzahl = 0;
+  char alles[2048] = {0};
+};
+
+// ---------------------------------------------------------------------------
+// Stub + Mock fuer den HTTP-Client (Client-Seite der Kassen-Schnittstelle, A07-01).
+// Liefert der Reihe nach vorgegebene Antworten der Kasse - auch solche, die die
+// echte Kasse nie senden wuerde (500, kaputtes JSON, Timeout) - und merkt sich
+// alle Anfragen (Methode, Pfad, Body).
+// ---------------------------------------------------------------------------
+inline HttpAntwort httpAntwort(int status, const char* body) {
+  HttpAntwort a;
+  a.status = status;
+  snprintf(a.body, sizeof(a.body), "%s", body);
+  return a;
+}
+
+inline HttpAntwort netzFehler(HttpFehler f) {
+  HttpAntwort a;
+  a.fehler = f;
+  return a;
+}
+
+class StubHttpClient : public IHttpClient {
+ public:
+  static const int MAX = 8;
+
+  // Antworten in dieser Reihenfolge liefern; sind sie aufgebraucht, gilt die letzte
+  void antworte(const HttpAntwort& a) { if (anzahlVorgaben < MAX) vorgaben[anzahlVorgaben++] = a; }
+
+  HttpAntwort anfrage(const char* methode, const char* pfad, const char* jsonBody) override {
+    int i = anzahlAnfragen < MAX ? anzahlAnfragen : MAX - 1;
+    snprintf(anfragen[i].methode, sizeof(anfragen[i].methode), "%s", methode);
+    snprintf(anfragen[i].pfad, sizeof(anfragen[i].pfad), "%s", pfad);
+    snprintf(anfragen[i].body, sizeof(anfragen[i].body), "%s", jsonBody ? jsonBody : "");
+    anfragen[i].mitBody = jsonBody != nullptr;
+    anzahlAnfragen++;
+    if (anzahlVorgaben == 0) return netzFehler(HttpFehler::NICHT_ERREICHBAR);
+    int v = naechste < anzahlVorgaben ? naechste++ : anzahlVorgaben - 1;
+    return vorgaben[v];
+  }
+
+  struct Anfrage {
+    char methode[8];
+    char pfad[96];
+    char body[128];
+    bool mitBody;
+  };
+  Anfrage anfragen[MAX] = {};
+  int anzahlAnfragen = 0;
+
+ private:
+  HttpAntwort vorgaben[MAX];
+  int anzahlVorgaben = 0;
+  int naechste = 0;
 };

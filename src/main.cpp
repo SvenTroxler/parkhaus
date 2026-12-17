@@ -14,6 +14,8 @@
 #include "config.h"
 #include "hardware.h"
 #include "kasse.h"
+#include "kassen_api.h"
+#include "http_kasse.h"
 #include "schranke.h"
 #include "webseite.h"
 
@@ -28,9 +30,21 @@ ServoAntrieb antriebEin(PIN_SERVO_EIN);
 ServoAntrieb antriebAus(PIN_SERVO_AUS);
 
 Kasse kasse(uhr, protokoll);
+KassenApi kassenApi(kasse, TESTMODUS);   // HTTP-Schnittstelle der Kasse (docs/schnittstelle-kasse.md)
+
+#ifdef KASSE_URL
+// Variante "zwei Picos": Dieser Pico ist der Schranken-Pico und fragt die Kasse
+// auf dem anderen Pico ueber HTTP (build_flags = -DKASSE_URL=\"http://192.168.42.1\")
+PicoHttpClient kassenHttp(KASSE_URL, KASSE_TIMEOUT_MS);
+HttpKasse kasseFuerSchranken(kassenHttp, protokoll);
+#else
+// Standard: Kasse und Schranken auf demselben Pico (direkter Aufruf)
+Kasse& kasseFuerSchranken = kasse;
+#endif
+
 Schranke schranken[] = {
-  Schranke("ein", true,  antriebEin, kasse, uhr, protokoll),
-  Schranke("aus", false, antriebAus, kasse, uhr, protokoll),
+  Schranke("ein", true,  antriebEin, kasseFuerSchranken, uhr, protokoll),
+  Schranke("aus", false, antriebAus, kasseFuerSchranken, uhr, protokoll),
 };
 Schranke& schrankeEin = schranken[0];
 Schranke& schrankeAus = schranken[1];
@@ -134,23 +148,48 @@ void handleFahrzeuge() {
   sendeJson(json);
 }
 
-// POST /api/zahlen?kz=..&art=kreditkarte|twint&ergebnis=ok|fehler  (US3)
-void handleZahlen() {
-  zeitAusAnfrage();
-  uint32_t betrag = 0;
-  KassenErgebnis e = kasse.zahlen(server.arg("kz").c_str(), server.arg("art").c_str(),
-                                  server.arg("ergebnis") == "ok", &betrag);
-  if (e != KassenErgebnis::OK) return sendeFehler(grund(e));
-  sendeJson(String("{\"ok\":true,\"betrag\":") + betrag + "}");
-}
+// Alle Anfragen an /api/v1/*, /api/zahlen und /api/test/* beantwortet die KassenApi
+// (lib/parksystem). Hier wird nur die Anfrage des WebServers uebersetzt.
+class WebServerAnfrage : public IAnfrage {
+ public:
+  WebServerAnfrage()
+      : pfad_(server.uri()), body_(server.hasArg("plain") ? server.arg("plain") : String()),
+        contentType_(server.header("Content-Type")) {}
 
-// POST /api/test/einfahrtszeit?kz=..&minuten=..  (Testmodus, TF-09, TF-20)
-void handleTestEinfahrtszeit() {
+  const char* methode() override {
+    switch (server.method()) {
+      case HTTP_GET:    return "GET";
+      case HTTP_POST:   return "POST";
+      case HTTP_PUT:    return "PUT";
+      case HTTP_DELETE: return "DELETE";
+      case HTTP_PATCH:  return "PATCH";
+      default:          return "ANDERE";
+    }
+  }
+  const char* pfad() override { return pfad_.c_str(); }
+  bool hatParameter(const char* name) override { return server.hasArg(name); }
+  const char* parameter(const char* name) override {
+    wert_ = server.arg(name);
+    return wert_.c_str();
+  }
+  const char* contentType() override { return contentType_.c_str(); }
+  const char* body() override { return body_.c_str(); }
+
+ private:
+  String pfad_, body_, contentType_, wert_;
+};
+
+void handleApiOderNichtGefunden() {
+  if (!KassenApi::zustaendig(server.uri().c_str())) {
+    server.send(404, "text/plain", "Nicht gefunden");
+    return;
+  }
   zeitAusAnfrage();
-  uint32_t minuten = strtoul(server.arg("minuten").c_str(), nullptr, 10);
-  KassenErgebnis e = kasse.setzeEinfahrtszeit(server.arg("kz").c_str(), minuten);
-  if (e != KassenErgebnis::OK) return sendeFehler(grund(e));
-  sendeJson("{\"ok\":true}");
+  WebServerAnfrage anfrage;
+  ApiAntwort antwort = kassenApi.bearbeite(anfrage);
+  server.sendHeader("Cache-Control", "no-store");
+  if (antwort.allow) server.sendHeader("Allow", antwort.allow);
+  server.send(antwort.status, antwort.contentType, antwort.body);
 }
 
 // ---------------------------------------------------------------------------
@@ -164,8 +203,13 @@ void starteSchranken() {
 
 // Der Pico spannt selbst das WLAN auf (Access Point)
 void starteWlan() {
+#ifdef KASSE_URL
+  WiFi.mode(WIFI_STA);                      // Schranken-Pico: ins WLAN des Kassen-Picos
+  WiFi.begin(WLAN_SSID, WLAN_PASSWORT);
+#else
   WiFi.mode(WIFI_AP);
   WiFi.softAP(WLAN_SSID, WLAN_PASSWORT);
+#endif
 }
 
 void registriereRouten() {
@@ -183,9 +227,10 @@ void registriereRouten() {
   // POST /api/durchfahrt?seite=..   (AK 2.3: Schranke schliesst nach der Durchfahrt)
   server.on("/api/durchfahrt", []() { schrankenAktion([](Schranke& s) { return s.durchfahrt(); }); });
   server.on("/api/fahrzeuge", handleFahrzeuge);
-  server.on("/api/zahlen", handleZahlen);
-  server.on("/api/test/einfahrtszeit", handleTestEinfahrtszeit);
-  server.onNotFound([]() { server.send(404, "text/plain", "Nicht gefunden"); });
+  // Kassen-API (/api/v1/*, /api/zahlen, /api/test/*): eine Stelle fuer alle Methoden,
+  // damit falsche Methoden und unbekannte URLs einheitlich als JSON beantwortet werden
+  server.collectHeaders("Content-Type");
+  server.onNotFound(handleApiOderNichtGefunden);
 }
 
 void setup() {
@@ -194,7 +239,7 @@ void setup() {
   starteWlan();
   registriereRouten();
   server.begin();
-  Serial.printf("Parkhaus bereit: WLAN \"%s\", http://%s\n", WLAN_SSID, WiFi.softAPIP().toString().c_str());
+  Serial.printf("Parkhaus bereit: WLAN \"%s\", http://%s\n", WLAN_SSID, (WiFi.getMode() == WIFI_AP ? WiFi.softAPIP() : WiFi.localIP()).toString().c_str());
 }
 
 void loop() {

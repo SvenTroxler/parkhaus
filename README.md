@@ -174,3 +174,14 @@ Nicht (oder nur teilweise) automatisieren lassen sich:
 - **Weboberfläche / Display (Teile von TF-05, TF-06, TF-17, TF-18):** Ob die Meldung im Browser „sofort“ bzw. innerhalb 5 s erscheint und ob das Personal die Benachrichtigung sieht, hängt vom JavaScript und vom Polling ab. Getestet ist nur der Text, den die Logik liefert.
 - **WLAN, Webserver, Uhrzeit vom Browser (`PicoUhr`), JSON-Ausgabe in `main.cpp`:** Das sind die Adapter zur Hardware. Sie sind bewusst dünn gehalten und werden weiterhin manuell (Smoke-Test, Testprotokoll) geprüft.
 - **TF-16 auf der echten Hardware:** Es gibt keine Verbindung zwischen zwei Picos, die man trennen könnte. Getestet ist nur die Reaktion der Logik.
+
+## Schnittstelle Schranke ↔ Kasse (A07-01)
+
+Spezifikation: [docs/schnittstelle-kasse.md](docs/schnittstelle-kasse.md), Abgabe: [docs/abgabe/](docs/abgabe/).
+
+```
+python -m pip install pytest requests
+python -m pytest tests/schnittstelle -v      # Kasse als Black Box (Simulator startet automatisch)
+pio test -e native -v                         # Schranke mit Test Doubles + alle bisherigen Tests
+pio run -e pico_schranke                      # Variante zwei Picos: Schranken-Pico fragt die Kasse ueber HTTP
+```

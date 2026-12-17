@@ -38,6 +38,8 @@ class Kasse : public IKasse {
   KassenErgebnis zahlen(const char* eingabeKz, const char* art, bool erfolgreich, uint32_t* betrag);
   // Testmodus (TF-09, TF-20): Einfahrtszeit auf "jetzt - minuten" setzen
   KassenErgebnis setzeEinfahrtszeit(const char* eingabeKz, uint32_t minutenZurueck);
+  // Testmodus (Schnittstellentests): alle Fahrzeuge entfernen = bekannter Ausgangszustand
+  void leeren();
 
   uint32_t gebuehr(const Fahrzeug& f);
   const Fahrzeug* finde(const char* kz) const;

@@ -17,3 +17,12 @@
 
 #define SERVO_WINKEL_ZU    0
 #define SERVO_WINKEL_OFFEN 90
+
+// Testmodus: Test-Endpunkte der Kassen-API aktiv (POST /api/v1/test/reset,
+// POST /api/test/einfahrtszeit). Fuer den Betrieb auf false setzen.
+#define TESTMODUS true
+
+// Variante "zwei Picos" (Schranken-Pico): in platformio.ini
+//   build_flags = -DKASSE_URL=\"http://192.168.42.1\"
+// Ohne KASSE_URL laufen Kasse und Schranken auf demselben Pico.
+#define KASSE_TIMEOUT_MS 2000   // max. Wartezeit pro HTTP-Anfrage an die Kasse

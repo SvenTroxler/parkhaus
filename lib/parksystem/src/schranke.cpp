@@ -86,7 +86,9 @@ void Schranke::verarbeiteAusfahrt(const char* kz) {
       melde(Zustand::GESPERRT, MELDUNG_NICHT_BEZAHLT, TYP_FEHLER);
       break;
     case Bezahlstatus::BEZAHLT:                                            // AK 4.2
-      kasse_.ausfahren(kz);
+      // Bezahlung ist bestaetigt: Schranke oeffnet auch, wenn das Austragen
+      // scheitert (Fahrer nicht festhalten), die Stoerung wird protokolliert.
+      if (!kasse_.ausfahren(kz)) protokoll_.schreibe("Warnung: Fahrzeug konnte nicht ausgetragen werden");
       snprintf(text, sizeof(text), "%s – gute Fahrt!", kz);
       melde(Zustand::OFFEN, text, TYP_OK);
       break;

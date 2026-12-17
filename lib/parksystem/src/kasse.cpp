@@ -20,6 +20,8 @@ Kasse::Kasse(IUhr& uhr, IProtokoll& protokoll) : uhr_(uhr), protokoll_(protokoll
   memset(plaetze_, 0, sizeof(plaetze_));
 }
 
+void Kasse::leeren() { memset(plaetze_, 0, sizeof(plaetze_)); }
+
 int Kasse::freiePlaetze() {
   int n = 0;
   for (auto& f : plaetze_) if (f.kz[0] == '\0') n++;

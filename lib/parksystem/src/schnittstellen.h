@@ -54,3 +54,23 @@ class IKasse {
   virtual Bezahlstatus bezahlstatus(const char* kz, uint32_t* gebuehrRappen) = 0;
   virtual bool ausfahren(const char* kz) = 0;                      // Fahrzeug austragen
 };
+
+// ---------------------------------------------------------------------------
+// HTTP-Client (Schranke -> Kasse ueber WLAN, Spezifikation: docs/schnittstelle-kasse.md)
+// Produktiv: PicoHttpClient (src/hardware.h), Test: StubHttpClient (test/doubles/)
+// ---------------------------------------------------------------------------
+enum class HttpFehler { KEINER, NICHT_ERREICHBAR, TIMEOUT };
+
+struct HttpAntwort {
+  HttpFehler fehler = HttpFehler::KEINER;
+  int status = 0;            // HTTP-Statuscode, nur gueltig wenn fehler == KEINER
+  char body[256] = {0};
+};
+
+class IHttpClient {
+ public:
+  virtual ~IHttpClient() {}
+  // methode: "GET" oder "POST"; pfad inkl. URL-kodierter Query;
+  // jsonBody: nullptr = ohne Body, sonst mit Content-Type application/json
+  virtual HttpAntwort anfrage(const char* methode, const char* pfad, const char* jsonBody) = 0;
+};
