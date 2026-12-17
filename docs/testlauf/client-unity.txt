@@ -1,0 +1,192 @@
+Collected 5 tests (test_ablauf, test_http_kasse, test_kasse, test_regeln, test_schranke)
+
+Processing test_ablauf in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_ablauf\test_ablauf.cpp:188:test_TF18_anzeige_aktualisiert_sich:PASS
+test\test_ablauf\test_ablauf.cpp:189:test_TF19_parkhaus_voll:PASS
+test\test_ablauf\test_ablauf.cpp:190:test_TF12a_abgebrochene_zahlung_ausfahrt_zu:PASS
+test\test_ablauf\test_ablauf.cpp:191:test_TF12b_fehlgeschlagene_zahlung_ausfahrt_zu:PASS
+test\test_ablauf\test_ablauf.cpp:192:test_TF20_gesamtablauf:PASS
+test\test_ablauf\test_ablauf.cpp:193:test_TF07a_manuelle_ausfahrt_nicht_bezahlt:PASS
+test\test_ablauf\test_ablauf.cpp:194:test_TF07b_manuelle_ausfahrt_bezahlt:PASS
+test\test_ablauf\test_ablauf.cpp:195:test_TF15_unbekanntes_kennzeichen:PASS
+test\test_ablauf\test_ablauf.cpp:196:test_TF21_gesamtablauf_nicht_erkannt:PASS
+
+-----------------------
+9 Tests 0 Failures 0 Ignored 
+OK
+
+---------------- native:test_ablauf [PASSED] Took 1.91 seconds ----------------
+
+Processing test_http_kasse in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_http_kasse\test_http_kasse.cpp:97:test_C01_bezahlt_true:INFO: BEZAHLT, gebuehr=400
+test\test_http_kasse\test_http_kasse.cpp:429:test_C01_bezahlt_true:PASS
+test\test_http_kasse\test_http_kasse.cpp:104:test_C02_bezahlt_false:INFO: NICHT_BEZAHLT
+test\test_http_kasse\test_http_kasse.cpp:430:test_C02_bezahlt_false:PASS
+test\test_http_kasse\test_http_kasse.cpp:110:test_C03_404_unbekannt:INFO: UNBEKANNT
+test\test_http_kasse\test_http_kasse.cpp:431:test_C03_404_unbekannt:PASS
+test\test_http_kasse\test_http_kasse.cpp:117:test_C04_400_bad_request:INFO: STOERUNG (unerwarteter HTTP-Statuscode)
+test\test_http_kasse\test_http_kasse.cpp:432:test_C04_400_bad_request:PASS
+test\test_http_kasse\test_http_kasse.cpp:127:test_C05_404_ohne_json_ist_nicht_unbekannt:INFO: STOERUNG (unerwarteter HTTP-Statuscode)
+test\test_http_kasse\test_http_kasse.cpp:433:test_C05_404_ohne_json_ist_nicht_unbekannt:PASS
+test\test_http_kasse\test_http_kasse.cpp:136:test_C06_500_serverfehler:INFO: STOERUNG (unerwarteter HTTP-Statuscode)
+test\test_http_kasse\test_http_kasse.cpp:434:test_C06_500_serverfehler:PASS
+test\test_http_kasse\test_http_kasse.cpp:150:test_C07_kein_gueltiges_json:INFO: 5 kaputte Bodies -> STOERUNG (Antwort ist kein gueltiges JSON)
+test\test_http_kasse\test_http_kasse.cpp:435:test_C07_kein_gueltiges_json:PASS
+test\test_http_kasse\test_http_kasse.cpp:156:test_C08_feld_bezahlt_fehlt:INFO: STOERUNG (Pflichtfeld fehlt oder hat falschen Typ)
+test\test_http_kasse\test_http_kasse.cpp:436:test_C08_feld_bezahlt_fehlt:PASS
+test\test_http_kasse\test_http_kasse.cpp:166:test_C09_bezahlt_als_string:INFO: STOERUNG (Pflichtfeld fehlt oder hat falschen Typ)
+test\test_http_kasse\test_http_kasse.cpp:437:test_C09_bezahlt_als_string:PASS
+test\test_http_kasse\test_http_kasse.cpp:173:test_C10_bezahlt_als_zahl_oder_null:INFO: bezahlt:1 und bezahlt:null -> STOERUNG
+test\test_http_kasse\test_http_kasse.cpp:438:test_C10_bezahlt_als_zahl_oder_null:PASS
+test\test_http_kasse\test_http_kasse.cpp:179:test_C11_antwort_fuer_anderes_kennzeichen:INFO: STOERUNG (Antwort gehoert zu anderem Kennzeichen)
+test\test_http_kasse\test_http_kasse.cpp:439:test_C11_antwort_fuer_anderes_kennzeichen:PASS
+test\test_http_kasse\test_http_kasse.cpp:192:test_C12_timeout_und_nicht_erreichbar:INFO: Timeout -> STOERUNG (Timeout), keine Verbindung -> STOERUNG (nicht erreichbar)
+test\test_http_kasse\test_http_kasse.cpp:440:test_C12_timeout_und_nicht_erreichbar:PASS
+test\test_http_kasse\test_http_kasse.cpp:202:test_C13_optionale_felder_und_zusatzfelder:INFO: ohne gebuehr, mit Zusatzfeld -> BEZAHLT, gebuehr unveraendert=999
+test\test_http_kasse\test_http_kasse.cpp:441:test_C13_optionale_felder_und_zusatzfelder:PASS
+test\test_http_kasse\test_http_kasse.cpp:213:test_C20_anfrage_bezahlt_url_kodiert:INFO: GET /api/v1/bezahlt?kz=ZH%20123456 (Body: nein)
+test\test_http_kasse\test_http_kasse.cpp:442:test_C20_anfrage_bezahlt_url_kodiert:PASS
+test\test_http_kasse\test_http_kasse.cpp:223:test_C21_anfrage_einfahrt_json_body:INFO: POST /api/v1/einfahrt {"kz":"ZH 123456","manuell":true} -> OK
+test\test_http_kasse\test_http_kasse.cpp:443:test_C21_anfrage_einfahrt_json_body:PASS
+test\test_http_kasse\test_http_kasse.cpp:233:test_C22_anfrage_ausfahrt_json_body:INFO: POST /api/v1/ausfahrt {"kz":"ZH 123456"} -> true
+test\test_http_kasse\test_http_kasse.cpp:444:test_C22_anfrage_ausfahrt_json_body:PASS
+test\test_http_kasse\test_http_kasse.cpp:244:test_C23_get_timeout_wird_einmal_wiederholt:INFO: 2 Anfragen -> BEZAHLT
+test\test_http_kasse\test_http_kasse.cpp:445:test_C23_get_timeout_wird_einmal_wiederholt:PASS
+test\test_http_kasse\test_http_kasse.cpp:252:test_C24_get_hoechstens_eine_wiederholung:INFO: 2 Anfragen -> STOERUNG, Protokoll: Kasse bezahlt: Stoerung (Timeout)\n
+test\test_http_kasse\test_http_kasse.cpp:446:test_C24_get_hoechstens_eine_wiederholung:PASS
+test\test_http_kasse\test_http_kasse.cpp:261:test_C25_http_fehler_wird_nicht_wiederholt:INFO: 1 Anfrage -> STOERUNG, Protokoll: Kasse bezahlt: Stoerung (unerwarteter HTTP-Statuscode, HTTP 500)\n
+test\test_http_kasse\test_http_kasse.cpp:447:test_C25_http_fehler_wird_nicht_wiederholt:PASS
+test\test_http_kasse\test_http_kasse.cpp:270:test_C26_post_wird_nie_wiederholt:INFO: einfahren -> STOERUNG, ausfahren -> false, 2 Anfragen
+test\test_http_kasse\test_http_kasse.cpp:448:test_C26_post_wird_nie_wiederholt:PASS
+test\test_http_kasse\test_http_kasse.cpp:287:test_C30_auswertung_einfahrt:INFO: 200->OK, 409 bereits->BEREITS, 409 voll->VOLL, 409 ohne JSON/500/falsches kz->STOERUNG
+test\test_http_kasse\test_http_kasse.cpp:449:test_C30_auswertung_einfahrt:PASS
+test\test_http_kasse\test_http_kasse.cpp:299:test_C31_auswertung_frei:INFO: frei:2->2, frei:0->0, "2"/-1/1.5/500/Timeout -> -1 (Stoerung)
+test\test_http_kasse\test_http_kasse.cpp:450:test_C31_auswertung_frei:PASS
+test\test_http_kasse\test_http_kasse.cpp:308:test_C32_auswertung_ausfahrt:INFO: 200 ausgefahren:true -> true, 409/404/ausgefahren:false -> false
+test\test_http_kasse\test_http_kasse.cpp:451:test_C32_auswertung_ausfahrt:PASS
+test\test_http_kasse\test_http_kasse.cpp:318:test_C40_ausfahrt_bezahlt_oeffnet:INFO: Schranke offen, Meldung: ZH 123456 \xE2\x80\x93 gute Fahrt!
+test\test_http_kasse\test_http_kasse.cpp:452:test_C40_ausfahrt_bezahlt_oeffnet:PASS
+test\test_http_kasse\test_http_kasse.cpp:327:test_C41_ausfahrt_nicht_bezahlt_bleibt_zu:INFO: Schranke zu, Meldung: Bitte zuerst an der Kasse bezahlen
+test\test_http_kasse\test_http_kasse.cpp:453:test_C41_ausfahrt_nicht_bezahlt_bleibt_zu:PASS
+test\test_http_kasse\test_http_kasse.cpp:336:test_C42_ausfahrt_unbekannt_bleibt_zu:INFO: Schranke zu, Meldung: Fahrzeug unbekannt \xE2\x80\x93 bitte Hilfe-Taste dr\xC3\xBCcken
+test\test_http_kasse\test_http_kasse.cpp:454:test_C42_ausfahrt_unbekannt_bleibt_zu:PASS
+test\test_http_kasse\test_http_kasse.cpp:359:test_C43_ausfahrt_stoerung_bleibt_zu:INFO: 6 Stoerungen (500, kein JSON, "true", 404 text, Timeout, keine Verbindung): Schranke zu, Meldung: St\xC3\xB6rung \xE2\x80\x93 Kasse nicht erreichbar
+test\test_http_kasse\test_http_kasse.cpp:455:test_C43_ausfahrt_stoerung_bleibt_zu:PASS
+test\test_http_kasse\test_http_kasse.cpp:366:test_C44_einfahrt_timeout_bleibt_zu_ohne_wiederholung:INFO: Schranke zu, 1 Anfrage(n), Meldung: St\xC3\xB6rung \xE2\x80\x93 Kasse nicht erreichbar
+test\test_http_kasse\test_http_kasse.cpp:456:test_C44_einfahrt_timeout_bleibt_zu_ohne_wiederholung:PASS
+test\test_http_kasse\test_http_kasse.cpp:381:test_C45_einfahrt_voll_und_doppelt:INFO: 409 voll -> zu, BESETZT; 409 bereits -> zu, Meldung: ZH 123456 ist bereits im Parkhaus \xE2\x80\x93 bitte Hilfe-Taste dr\xC3\xBCcken
+test\test_http_kasse\test_http_kasse.cpp:457:test_C45_einfahrt_voll_und_doppelt:PASS
+test\test_http_kasse\test_http_kasse.cpp:389:test_C46_display_einfahrt_kasse_nicht_erreichbar:INFO: Display: St\xC3\xB6rung \xE2\x80\x93 Kasse nicht erreichbar (2 Anfragen)
+test\test_http_kasse\test_http_kasse.cpp:458:test_C46_display_einfahrt_kasse_nicht_erreichbar:PASS
+test\test_http_kasse\test_http_kasse.cpp:398:test_C47_ausfahrt_austragen_scheitert_oeffnet_trotzdem:INFO: Schranke offen, Protokoll: Kasse ausfahrt: Stoerung (Timeout)\nWarnung: Fahrzeug konnte nicht ausgetragen werden\n[aus] offen: ZH 123456 \xE2\x80\x93 gute Fahrt!\n
+test\test_http_kasse\test_http_kasse.cpp:459:test_C47_ausfahrt_austragen_scheitert_oeffnet_trotzdem:PASS
+test\test_http_kasse\test_http_kasse.cpp:414:test_C48_nach_stoerung_neuer_versuch_moeglich:INFO: 1. Versuch zu (Stoerung), nach 15 s bereit, 2. Versuch offen
+test\test_http_kasse\test_http_kasse.cpp:460:test_C48_nach_stoerung_neuer_versuch_moeglich:PASS
+test\test_http_kasse\test_http_kasse.cpp:421:test_C49_einfahrt_ok_oeffnet:INFO: Schranke offen, Body: {"kz":"ZH 123456","manuell":false}, Meldung: ZH 123456 \xE2\x80\x93 bitte einfahren
+test\test_http_kasse\test_http_kasse.cpp:461:test_C49_einfahrt_ok_oeffnet:PASS
+
+-----------------------
+33 Tests 0 Failures 0 Ignored 
+OK
+
+-------------- native:test_http_kasse [PASSED] Took 3.66 seconds --------------
+
+Processing test_kasse in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_kasse\test_kasse.cpp:177:test_TF17_startzustand_alle_plaetze_frei:PASS
+test\test_kasse\test_kasse.cpp:178:test_TF01_einfahrt_speichert_kennzeichen_und_zeit:PASS
+test\test_kasse\test_kasse.cpp:179:test_TF02_einfahrtszeiten_mehrerer_fahrzeuge:PASS
+test\test_kasse\test_kasse.cpp:180:test_AK63_manuell_erfasst_wird_vermerkt:PASS
+test\test_kasse\test_kasse.cpp:181:test_TF08_doppelte_einfahrt_abgelehnt:PASS
+test\test_kasse\test_kasse.cpp:182:test_TF19_parkhaus_voll:PASS
+test\test_kasse\test_kasse.cpp:183:test_TF09_gebuehr_aus_parkdauer:PASS
+test\test_kasse\test_kasse.cpp:184:test_testmodus_einfahrtszeit_setzen:PASS
+test\test_kasse\test_kasse.cpp:185:test_TF10_zahlung_kreditkarte:PASS
+test\test_kasse\test_kasse.cpp:186:test_TF11_zahlung_twint:PASS
+test\test_kasse\test_kasse.cpp:187:test_TF12a_zahlung_abgebrochen:PASS
+test\test_kasse\test_kasse.cpp:188:test_TF12b_zahlung_fehlgeschlagen:PASS
+test\test_kasse\test_kasse.cpp:189:test_zahlung_fehlerfaelle:PASS
+test\test_kasse\test_kasse.cpp:190:test_bezahlter_betrag_bleibt_fix:PASS
+test\test_kasse\test_kasse.cpp:191:test_TF13_TF15_ausfahren:PASS
+
+-----------------------
+15 Tests 0 Failures 0 Ignored 
+OK
+
+----------------- native:test_kasse [PASSED] Took 6.17 seconds -----------------
+
+Processing test_regeln in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_regeln\test_regeln.cpp:80:test_TF09_gebuehr_grenzwerte:PASS
+test\test_regeln\test_regeln.cpp:81:test_gebuehr_unter_einer_minute_zaehlt_als_erste_stunde:PASS
+test\test_regeln\test_regeln.cpp:82:test_gebuehr_mehrere_tage:PASS
+test\test_regeln\test_regeln.cpp:83:test_kennzeichen_gueltig:PASS
+test\test_regeln\test_regeln.cpp:84:test_TF05_kennzeichen_ungueltig:PASS
+test\test_regeln\test_regeln.cpp:85:test_TF22_kennzeichen_grenzwerte:PASS
+
+-----------------------
+6 Tests 0 Failures 0 Ignored 
+OK
+
+---------------- native:test_regeln [PASSED] Took 4.31 seconds ----------------
+
+Processing test_schranke in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_schranke\test_schranke.cpp:268:test_start_schranke_zu:PASS
+test\test_schranke\test_schranke.cpp:269:test_TF17_TF19_standardmeldung_einfahrt:PASS
+test\test_schranke\test_schranke.cpp:270:test_TF01_TF03_einfahrt_gueltig_oeffnet:PASS
+test\test_schranke\test_schranke.cpp:271:test_TF04_schliesst_nach_durchfahrt:PASS
+test\test_schranke\test_schranke.cpp:272:test_kamera_bei_offener_schranke_abgelehnt:PASS
+test\test_schranke\test_schranke.cpp:273:test_TF05_einfahrt_ungueltig_bleibt_zu:PASS
+test\test_schranke\test_schranke.cpp:274:test_TF06_manuelle_erfassung_einfahrt:PASS
+test\test_schranke\test_schranke.cpp:275:test_manuell_ungueltig_bleibt_in_hilfe:PASS
+test\test_schranke\test_schranke.cpp:276:test_hilfe_beenden:PASS
+test\test_schranke\test_schranke.cpp:277:test_TF08_doppelte_einfahrt_bleibt_zu:PASS
+test\test_schranke\test_schranke.cpp:278:test_TF19_voll_bleibt_zu:PASS
+test\test_schranke\test_schranke.cpp:279:test_TF13_ausfahrt_bezahlt_oeffnet:PASS
+test\test_schranke\test_schranke.cpp:280:test_TF14_ausfahrt_nicht_bezahlt_bleibt_zu:PASS
+test\test_schranke\test_schranke.cpp:281:test_TF15_ausfahrt_unbekannt_bleibt_zu:PASS
+test\test_schranke\test_schranke.cpp:282:test_TF16_kasse_nicht_erreichbar_bleibt_zu:PASS
+test\test_schranke\test_schranke.cpp:283:test_TF07a_manuell_ausfahrt_nicht_bezahlt:PASS
+test\test_schranke\test_schranke.cpp:284:test_TF07b_manuell_ausfahrt_bezahlt:PASS
+test\test_schranke\test_schranke.cpp:285:test_TF22_grenzwerte_kennzeichen_an_der_schranke:PASS
+test\test_schranke\test_schranke.cpp:286:test_gesperrt_meldung_verschwindet_nach_15s:PASS
+test\test_schranke\test_schranke.cpp:287:test_nicht_erkannt_bleibt_stehen:PASS
+
+-----------------------
+20 Tests 0 Failures 0 Ignored 
+OK
+
+--------------- native:test_schranke [PASSED] Took 3.08 seconds ---------------
+
+=================================== SUMMARY ===================================
+Environment    Test             Status    Duration
+-------------  ---------------  --------  ------------
+native         test_ablauf      PASSED    00:00:01.911
+native         test_http_kasse  PASSED    00:00:03.661
+native         test_kasse       PASSED    00:00:06.173
+native         test_regeln      PASSED    00:00:04.310
+native         test_schranke    PASSED    00:00:03.079
+================= 83 test cases: 83 succeeded in 00:00:19.133 =================

@@ -1,0 +1,851 @@
+{
+  "datum": "2026-12-17 13:35",
+  "ziel": "Kassen-Simulator (127.0.0.1)",
+  "python": "3.12.10",
+  "requests": "2.34.2",
+  "pytest": "9.2.0",
+  "ergebnisse": [
+    {
+      "id": "S01",
+      "name": "test_S01_eingefahren_nicht_bezahlt",
+      "titel": "Eingefahren, nicht bezahlt (Spez. 2.5.1)",
+      "erwartet": "200, {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S02",
+      "name": "test_S02_eingefahren_und_bezahlt",
+      "titel": "Eingefahren und bezahlt (Spez. 2.5.1)",
+      "erwartet": "200, bezahlt=true, gebuehr = bezahlter Betrag",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":true,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S03",
+      "name": "test_S03_freie_plaetze",
+      "titel": "Freie Plätze (Spez. 2.5.2)",
+      "erwartet": "leer {\"frei\":3,\"kapazitaet\":3}, nach 1 Einfahrt frei=2",
+      "tatsaechlich": [
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}",
+        "GET /api/v1/frei -> 200 {\"frei\":2,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S04",
+      "name": "test_S04_einfahrt_ok",
+      "titel": "Einfahrt melden (Spez. 2.5.3)",
+      "erwartet": "200, {\"kz\":\"ZH 123456\",\"manuell\":false,\"frei\":2}",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 200 {\"kz\":\"ZH 123456\",\"manuell\":false,\"frei\":2}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S05",
+      "name": "test_S05_einfahrt_manuell",
+      "titel": "Einfahrt manuell erfasst (Spez. 2.5.3, AK 6.3)",
+      "erwartet": "200, manuell=true",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 200 {\"kz\":\"ZH 123456\",\"manuell\":true,\"frei\":2}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S06",
+      "name": "test_S06_ausfahrt_bezahlt",
+      "titel": "Ausfahrt nach Bezahlung (Spez. 2.5.4)",
+      "erwartet": "200 ausgefahren=true, danach ist das Fahrzeug unbekannt (404)",
+      "tatsaechlich": [
+        "POST /api/v1/ausfahrt -> 200 {\"kz\":\"ZH 123456\",\"ausgefahren\":true,\"frei\":3}",
+        "GET /api/v1/bezahlt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S07",
+      "name": "test_S07_gebuehr_nach_61_minuten",
+      "titel": "Gebühr wächst mit der Parkdauer (Spez. 2.5.1, Tarif)",
+      "erwartet": "nach 61 min gebuehr=400 (2 angefangene Stunden)",
+      "tatsaechlich": [
+        "POST /api/test/einfahrtszeit -> 200 {\"ok\":true}",
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":400}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S10",
+      "name": "test_S10_unbekanntes_kennzeichen",
+      "titel": "Unbekanntes Kennzeichen (Spez. 2.5.1)",
+      "erwartet": "404 {\"fehler\":\"unbekannt\",...}",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S11",
+      "name": "test_S11_parameter_fehlt",
+      "titel": "Parameter kz fehlt (Spez. 2.5.1)",
+      "erwartet": "400 kz_fehlt",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S12",
+      "name": "test_S12_parameter_leer[]",
+      "titel": "Parameter kz leer oder nur Leerzeichen (Spez. 2.5.1)",
+      "erwartet": "400 kz_fehlt",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S12",
+      "name": "test_S12_parameter_leer[   ]",
+      "titel": "Parameter kz leer oder nur Leerzeichen (Spez. 2.5.1)",
+      "erwartet": "400 kz_fehlt",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S13",
+      "name": "test_S13_kennzeichen_ungueltig[123456]",
+      "titel": "Kennzeichen mit falschem Format (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S13",
+      "name": "test_S13_kennzeichen_ungueltig[ZH]",
+      "titel": "Kennzeichen mit falschem Format (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S13",
+      "name": "test_S13_kennzeichen_ungueltig[ZH 0]",
+      "titel": "Kennzeichen mit falschem Format (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S13",
+      "name": "test_S13_kennzeichen_ungueltig[ZH 007]",
+      "titel": "Kennzeichen mit falschem Format (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S14",
+      "name": "test_S14_falsche_methode[POST-/api/v1/bezahlt?kz=ZH%20123456-GET]",
+      "titel": "Falsche HTTP-Methode (Spez. 2.4)",
+      "erwartet": "405 {\"fehler\":\"methode\"} und Header Allow",
+      "tatsaechlich": [
+        "POST /api/v1/bezahlt?kz=ZH%20123456 -> 405 {\"fehler\":\"methode\",\"text\":\"Methode nicht erlaubt\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S14",
+      "name": "test_S14_falsche_methode[DELETE-/api/v1/frei-GET]",
+      "titel": "Falsche HTTP-Methode (Spez. 2.4)",
+      "erwartet": "405 {\"fehler\":\"methode\"} und Header Allow",
+      "tatsaechlich": [
+        "DELETE /api/v1/frei -> 405 {\"fehler\":\"methode\",\"text\":\"Methode nicht erlaubt\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S14",
+      "name": "test_S14_falsche_methode[GET-/api/v1/einfahrt-POST]",
+      "titel": "Falsche HTTP-Methode (Spez. 2.4)",
+      "erwartet": "405 {\"fehler\":\"methode\"} und Header Allow",
+      "tatsaechlich": [
+        "GET /api/v1/einfahrt -> 405 {\"fehler\":\"methode\",\"text\":\"Methode nicht erlaubt\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S14",
+      "name": "test_S14_falsche_methode[PUT-/api/v1/ausfahrt-POST]",
+      "titel": "Falsche HTTP-Methode (Spez. 2.4)",
+      "erwartet": "405 {\"fehler\":\"methode\"} und Header Allow",
+      "tatsaechlich": [
+        "PUT /api/v1/ausfahrt -> 405 {\"fehler\":\"methode\",\"text\":\"Methode nicht erlaubt\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S15",
+      "name": "test_S15_unbekannte_url",
+      "titel": "Unbekannte URL (Spez. 2.4)",
+      "erwartet": "/api/v1/... -> 404 JSON nicht_gefunden; ausserhalb der API 404 text/plain",
+      "tatsaechlich": [
+        "GET /api/v1/gibtsnicht -> 404 {\"fehler\":\"nicht_gefunden\",\"text\":\"Unbekannte URL\"}",
+        "GET /api/bezahlt -> 404 Nicht gefunden"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[kein json]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[{kz:\"ZH 123456\"}]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[{\"kz\":\"ZH 123456\",}]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[{\"kz\":\"ZH 123456\"]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[[\"ZH 123456\"]]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[{\"kz\":{\"nr\":\"ZH 123456\"}}]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S16",
+      "name": "test_S16_ungueltiges_json[{\"kz\":\"ZH 123456\"} {}]",
+      "titel": "Ungültiges JSON im Request-Body (Spez. 2.5.3)",
+      "erwartet": "400 json_ungueltig, nichts gespeichert",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"json_ungueltig\",\"text\":\"Request-Body ist kein gueltiges JSON-Objekt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S17",
+      "name": "test_S17_falscher_content_type[text/plain]",
+      "titel": "Falscher oder fehlender Content-Type (Spez. 2.2)",
+      "erwartet": "415 content_type",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 415 {\"fehler\":\"content_type\",\"text\":\"Content-Type muss application/json sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S17",
+      "name": "test_S17_falscher_content_type[application/x-www-form-urlencoded]",
+      "titel": "Falscher oder fehlender Content-Type (Spez. 2.2)",
+      "erwartet": "415 content_type",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 415 {\"fehler\":\"content_type\",\"text\":\"Content-Type muss application/json sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S17",
+      "name": "test_S17_falscher_content_type[None]",
+      "titel": "Falscher oder fehlender Content-Type (Spez. 2.2)",
+      "erwartet": "415 content_type",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 415 {\"fehler\":\"content_type\",\"text\":\"Content-Type muss application/json sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S18",
+      "name": "test_S18_kz_im_body_fehlt_oder_falscher_typ[body0-kz_fehlt]",
+      "titel": "kz im Body fehlt / null / leer / kein String (Spez. 2.5.3)",
+      "erwartet": "400 kz_fehlt bzw. kz_ungueltig",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S18",
+      "name": "test_S18_kz_im_body_fehlt_oder_falscher_typ[body1-kz_fehlt]",
+      "titel": "kz im Body fehlt / null / leer / kein String (Spez. 2.5.3)",
+      "erwartet": "400 kz_fehlt bzw. kz_ungueltig",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S18",
+      "name": "test_S18_kz_im_body_fehlt_oder_falscher_typ[body2-kz_fehlt]",
+      "titel": "kz im Body fehlt / null / leer / kein String (Spez. 2.5.3)",
+      "erwartet": "400 kz_fehlt bzw. kz_ungueltig",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S18",
+      "name": "test_S18_kz_im_body_fehlt_oder_falscher_typ[body3-kz_ungueltig]",
+      "titel": "kz im Body fehlt / null / leer / kein String (Spez. 2.5.3)",
+      "erwartet": "400 kz_fehlt bzw. kz_ungueltig",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen muss ein String sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S18",
+      "name": "test_S18_kz_im_body_fehlt_oder_falscher_typ[body4-kz_ungueltig]",
+      "titel": "kz im Body fehlt / null / leer / kein String (Spez. 2.5.3)",
+      "erwartet": "400 kz_fehlt bzw. kz_ungueltig",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen muss ein String sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S19",
+      "name": "test_S19_manuell_falscher_typ[true]",
+      "titel": "manuell ist kein Boolean (Spez. 2.5.3)",
+      "erwartet": "400 manuell_ungueltig (\"true\" als String ist ungueltig)",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"manuell_ungueltig\",\"text\":\"manuell muss true oder false sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S19",
+      "name": "test_S19_manuell_falscher_typ[1]",
+      "titel": "manuell ist kein Boolean (Spez. 2.5.3)",
+      "erwartet": "400 manuell_ungueltig (\"true\" als String ist ungueltig)",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"manuell_ungueltig\",\"text\":\"manuell muss true oder false sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S19",
+      "name": "test_S19_manuell_falscher_typ[None]",
+      "titel": "manuell ist kein Boolean (Spez. 2.5.3)",
+      "erwartet": "400 manuell_ungueltig (\"true\" als String ist ungueltig)",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 400 {\"fehler\":\"manuell_ungueltig\",\"text\":\"manuell muss true oder false sein\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S20",
+      "name": "test_S20_doppelte_einfahrt",
+      "titel": "Doppelte Einfahrt (Spez. 2.5.3, TF-08)",
+      "erwartet": "409 bereits_im_parkhaus, frei bleibt 2",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 409 {\"fehler\":\"bereits_im_parkhaus\",\"text\":\"Fahrzeug ist bereits im Parkhaus\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":2,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S21",
+      "name": "test_S21_parkhaus_voll",
+      "titel": "Einfahrt bei vollem Parkhaus (Spez. 2.5.3, AK 5.3)",
+      "erwartet": "409 voll",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 409 {\"fehler\":\"voll\",\"text\":\"Parkhaus voll\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S22",
+      "name": "test_S22_ausfahrt_nicht_bezahlt_oder_unbekannt",
+      "titel": "Ausfahrt ohne Bezahlung / unbekannt (Spez. 2.5.4, AK 4.3)",
+      "erwartet": "409 nicht_bezahlt bzw. 404 unbekannt; Fahrzeug bleibt eingetragen",
+      "tatsaechlich": [
+        "POST /api/v1/ausfahrt -> 409 {\"fehler\":\"nicht_bezahlt\",\"text\":\"Parkgebuehr nicht bezahlt\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":2,\"kapazitaet\":3}",
+        "POST /api/v1/ausfahrt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S23",
+      "name": "test_S23_zahlen_nur_mit_post",
+      "titel": "Bezahlen per GET (z.B. Link/Prefetch) ist nicht möglich (Spez. 2.5.6)",
+      "erwartet": "GET /api/zahlen -> 405, Fahrzeug bleibt unbezahlt",
+      "tatsaechlich": [
+        "GET /api/zahlen -> 405 {\"fehler\":\"methode\",\"text\":\"Methode nicht erlaubt\"}",
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S30",
+      "name": "test_S30_sehr_langes_kennzeichen[kz0]",
+      "titel": "Sehr langes Kennzeichen (> 32 Zeichen) (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig (auch wenn es nach Entfernen der Leerzeichen gültig wäre)",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S30",
+      "name": "test_S30_sehr_langes_kennzeichen[Z H 1 2 3 4 5 6                              ]",
+      "titel": "Sehr langes Kennzeichen (> 32 Zeichen) (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig (auch wenn es nach Entfernen der Leerzeichen gültig wäre)",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S31",
+      "name": "test_S31_grenzen_kennzeichenformat[ZH 1-True]",
+      "titel": "Grenzen des Kennzeichenformats (Spez. 2.3, TF-22)",
+      "erwartet": "gültig -> 404 unbekannt (Format ok), ungültig -> 400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S31",
+      "name": "test_S31_grenzen_kennzeichenformat[ZH 999999-True]",
+      "titel": "Grenzen des Kennzeichenformats (Spez. 2.3, TF-22)",
+      "erwartet": "gültig -> 404 unbekannt (Format ok), ungültig -> 400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S31",
+      "name": "test_S31_grenzen_kennzeichenformat[ABC 1-True]",
+      "titel": "Grenzen des Kennzeichenformats (Spez. 2.3, TF-22)",
+      "erwartet": "gültig -> 404 unbekannt (Format ok), ungültig -> 400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S31",
+      "name": "test_S31_grenzen_kennzeichenformat[ZH 1000000-False]",
+      "titel": "Grenzen des Kennzeichenformats (Spez. 2.3, TF-22)",
+      "erwartet": "gültig -> 404 unbekannt (Format ok), ungültig -> 400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S31",
+      "name": "test_S31_grenzen_kennzeichenformat[ABCD 1-False]",
+      "titel": "Grenzen des Kennzeichenformats (Spez. 2.3, TF-22)",
+      "erwartet": "gültig -> 404 unbekannt (Format ok), ungültig -> 400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S31",
+      "name": "test_S31_grenzen_kennzeichenformat[Z 1-False]",
+      "titel": "Grenzen des Kennzeichenformats (Spez. 2.3, TF-22)",
+      "erwartet": "gültig -> 404 unbekannt (Format ok), ungültig -> 400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S32",
+      "name": "test_S32_sonderzeichen_und_umlaute[Z\\xdc 123]",
+      "titel": "Sonderzeichen und Umlaute (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S32",
+      "name": "test_S32_sonderzeichen_und_umlaute[ZH-123]",
+      "titel": "Sonderzeichen und Umlaute (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S32",
+      "name": "test_S32_sonderzeichen_und_umlaute[ZH 12!3]",
+      "titel": "Sonderzeichen und Umlaute (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S32",
+      "name": "test_S32_sonderzeichen_und_umlaute[ZH\\t123]",
+      "titel": "Sonderzeichen und Umlaute (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S32",
+      "name": "test_S32_sonderzeichen_und_umlaute[ZH 123\\xa0]",
+      "titel": "Sonderzeichen und Umlaute (Spez. 2.3)",
+      "erwartet": "400 kz_ungueltig",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_ungueltig\",\"text\":\"Kennzeichen ungueltig, Format z.B. ZH 123456\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S33",
+      "name": "test_S33_gross_kleinschreibung[ZH 123456]",
+      "titel": "Gross-/Kleinschreibung (Spez. 2.3)",
+      "erwartet": "Fahrzeug wird gefunden, Antwort enthält normalisiert \"ZH 123456\"",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S33",
+      "name": "test_S33_gross_kleinschreibung[zh 123456]",
+      "titel": "Gross-/Kleinschreibung (Spez. 2.3)",
+      "erwartet": "Fahrzeug wird gefunden, Antwort enthält normalisiert \"ZH 123456\"",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S33",
+      "name": "test_S33_gross_kleinschreibung[Zh123456]",
+      "titel": "Gross-/Kleinschreibung (Spez. 2.3)",
+      "erwartet": "Fahrzeug wird gefunden, Antwort enthält normalisiert \"ZH 123456\"",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S33",
+      "name": "test_S33_gross_kleinschreibung[zH 123456]",
+      "titel": "Gross-/Kleinschreibung (Spez. 2.3)",
+      "erwartet": "Fahrzeug wird gefunden, Antwort enthält normalisiert \"ZH 123456\"",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S34",
+      "name": "test_S34_leerzeichen[/api/v1/bezahlt?kz=%20ZH%20%20123456%20]",
+      "titel": "Leerzeichen (auch als + kodiert) (Spez. 2.3)",
+      "erwartet": "200, kz=\"ZH 123456\"",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt?kz=%20ZH%20%20123456%20 -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S34",
+      "name": "test_S34_leerzeichen[/api/v1/bezahlt?kz=ZH+123456]",
+      "titel": "Leerzeichen (auch als + kodiert) (Spez. 2.3)",
+      "erwartet": "200, kz=\"ZH 123456\"",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt?kz=ZH+123456 -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S34",
+      "name": "test_S34_leerzeichen[/api/v1/bezahlt?kz=ZH123456]",
+      "titel": "Leerzeichen (auch als + kodiert) (Spez. 2.3)",
+      "erwartet": "200, kz=\"ZH 123456\"",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt?kz=ZH123456 -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S35",
+      "name": "test_S35_body_zu_gross",
+      "titel": "Request-Body grösser als 512 Byte (Spez. 2.2)",
+      "erwartet": "413 zu_gross",
+      "tatsaechlich": [
+        "POST /api/v1/einfahrt -> 413 {\"fehler\":\"zu_gross\",\"text\":\"Request-Body zu gross\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S40",
+      "name": "test_S40_content_type_immer_json",
+      "titel": "Content-Type aller API-Antworten (Spez. 2.2)",
+      "erwartet": "application/json bei 200, 400, 404, 405, 409",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}",
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}",
+        "GET /api/v1/bezahlt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}",
+        "POST /api/v1/bezahlt -> 405 {\"fehler\":\"methode\",\"text\":\"Methode nicht erlaubt\"}",
+        "POST /api/v1/einfahrt -> 409 {\"fehler\":\"bereits_im_parkhaus\",\"text\":\"Fahrzeug ist bereits im Parkhaus\"}",
+        "GET /api/v1/frei -> 200 {\"frei\":2,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S41",
+      "name": "test_S41_felder_und_datentypen_bezahlt",
+      "titel": "Felder und Datentypen von GET /bezahlt (Spez. 2.5.1)",
+      "erwartet": "genau kz (String), bezahlt (Boolean, nicht \"true\"), gebuehr (Ganzzahl >= 0)",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":false,\"gebuehr\":200}",
+        "GET /api/v1/bezahlt -> 200 {\"kz\":\"ZH 123456\",\"bezahlt\":true,\"gebuehr\":200}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S42",
+      "name": "test_S42_format_fehlerantwort",
+      "titel": "Format der Fehlerantworten (Spez. 2.4)",
+      "erwartet": "genau fehler (String) und text (String)",
+      "tatsaechlich": [
+        "GET /api/v1/bezahlt -> 400 {\"fehler\":\"kz_fehlt\",\"text\":\"Kennzeichen fehlt oder ist leer\"}",
+        "GET /api/v1/gibtsnicht -> 404 {\"fehler\":\"nicht_gefunden\",\"text\":\"Unbekannte URL\"}",
+        "POST /api/v1/frei -> 405 {\"fehler\":\"methode\",\"text\":\"Methode nicht erlaubt\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S43",
+      "name": "test_S43_kein_caching",
+      "titel": "Antworten dürfen nicht gecacht werden (Spez. 2.2)",
+      "erwartet": "Header Cache-Control: no-store",
+      "tatsaechlich": [
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S44",
+      "name": "test_S44_datentypen_frei_einfahrt_ausfahrt",
+      "titel": "Datentypen von /frei, /einfahrt, /ausfahrt (Spez. 2.5.2-2.5.4)",
+      "erwartet": "Ganzzahlen und Booleans, keine Strings",
+      "tatsaechlich": [
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}",
+        "POST /api/v1/einfahrt -> 200 {\"kz\":\"ZH 123456\",\"manuell\":false,\"frei\":2}",
+        "POST /api/v1/ausfahrt -> 200 {\"kz\":\"ZH 123456\",\"ausgefahren\":true,\"frei\":3}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S50",
+      "name": "test_S50_viele_anfragen_nacheinander",
+      "titel": "200 Anfragen kurz nacheinander (Spez. 2.6)",
+      "erwartet": "alle 200, alle Antworten korrekt",
+      "tatsaechlich": [
+        "200x GET /api/v1/bezahlt -> 200x korrekt in 2.10 s"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S51",
+      "name": "test_S51_parallele_anfragen",
+      "titel": "10 Clients gleichzeitig mit je 20 Anfragen (Spez. 2.6)",
+      "erwartet": "alle 200 Anfragen beantwortet und korrekt",
+      "tatsaechlich": [
+        "10 Threads x 20 GET -> 200/200 korrekt"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S52",
+      "name": "test_S52_anfrage_waehrend_bezahlung",
+      "titel": "Abfragen während einer Bezahlung (Spez. 2.6)",
+      "erwartet": "jede Antwort 200; zuerst nur false, nach der Zahlung nur noch true",
+      "tatsaechlich": [
+        "11 Abfragen: 6x false, dann 5x true"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S53",
+      "name": "test_S53_reset_ergibt_bekannten_zustand",
+      "titel": "Test-Endpunkt Reset (Spez. 2.5.5)",
+      "erwartet": "nach Reset frei=3, vorher eingefahrenes Fahrzeug unbekannt",
+      "tatsaechlich": [
+        "POST /api/v1/test/reset -> 200 {\"ok\":true,\"frei\":3}",
+        "GET /api/v1/bezahlt -> 404 {\"fehler\":\"unbekannt\",\"text\":\"Fahrzeug nicht im Parkhaus\"}"
+      ],
+      "status": "OK",
+      "meldung": ""
+    },
+    {
+      "id": "S54",
+      "name": "test_S54_haengender_client_blockiert_nicht",
+      "titel": "Ein Client öffnet eine Verbindung und sendet nichts (Spez. 2.6)",
+      "erwartet": "andere Anfragen werden weiterhin beantwortet (< 5 s)",
+      "tatsaechlich": [
+        "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}",
+        "Antwort trotz haengender Verbindung nach 0.2 s"
+      ],
+      "status": "OK",
+      "meldung": ""
+    }
+  ]
+}
