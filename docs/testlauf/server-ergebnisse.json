@@ -1,5 +1,5 @@
 {
-  "datum": "2026-12-17 13:35",
+  "datum": "2026-12-17 13:57",
   "ziel": "Kassen-Simulator (127.0.0.1)",
   "python": "3.12.10",
   "requests": "2.34.2",
@@ -794,9 +794,9 @@
       "id": "S50",
       "name": "test_S50_viele_anfragen_nacheinander",
       "titel": "200 Anfragen kurz nacheinander (Spez. 2.6)",
-      "erwartet": "alle 200, alle Antworten korrekt",
+      "erwartet": "alle 200, alle Antworten korrekt, im Mittel < 100 ms pro Anfrage",
       "tatsaechlich": [
-        "200x GET /api/v1/bezahlt -> 200x korrekt in 2.10 s"
+        "200x GET /api/v1/bezahlt -> 200x korrekt in 1.47 s (Mittel 7 ms)"
       ],
       "status": "OK",
       "meldung": ""
@@ -818,7 +818,7 @@
       "titel": "Abfragen während einer Bezahlung (Spez. 2.6)",
       "erwartet": "jede Antwort 200; zuerst nur false, nach der Zahlung nur noch true",
       "tatsaechlich": [
-        "11 Abfragen: 6x false, dann 5x true"
+        "53 Abfragen: 19x false, dann 34x true"
       ],
       "status": "OK",
       "meldung": ""
@@ -842,7 +842,7 @@
       "erwartet": "andere Anfragen werden weiterhin beantwortet (< 5 s)",
       "tatsaechlich": [
         "GET /api/v1/frei -> 200 {\"frei\":3,\"kapazitaet\":3}",
-        "Antwort trotz haengender Verbindung nach 0.2 s"
+        "Antwort trotz haengender Verbindung nach 0.0 s"
       ],
       "status": "OK",
       "meldung": ""

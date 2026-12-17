@@ -20,7 +20,7 @@ test\test_ablauf\test_ablauf.cpp:196:test_TF21_gesamtablauf_nicht_erkannt:PASS
 9 Tests 0 Failures 0 Ignored 
 OK
 
----------------- native:test_ablauf [PASSED] Took 1.91 seconds ----------------
+---------------- native:test_ablauf [PASSED] Took 3.72 seconds ----------------
 
 Processing test_http_kasse in native environment
 --------------------------------------------------------------------------------
@@ -99,7 +99,7 @@ test\test_http_kasse\test_http_kasse.cpp:461:test_C49_einfahrt_ok_oeffnet:PASS
 33 Tests 0 Failures 0 Ignored 
 OK
 
--------------- native:test_http_kasse [PASSED] Took 3.66 seconds --------------
+------------- native:test_http_kasse [PASSED] Took 250.63 seconds -------------
 
 Processing test_kasse in native environment
 --------------------------------------------------------------------------------
@@ -127,7 +127,7 @@ test\test_kasse\test_kasse.cpp:191:test_TF13_TF15_ausfahren:PASS
 15 Tests 0 Failures 0 Ignored 
 OK
 
------------------ native:test_kasse [PASSED] Took 6.17 seconds -----------------
+----------------- native:test_kasse [PASSED] Took 6.25 seconds -----------------
 
 Processing test_regeln in native environment
 --------------------------------------------------------------------------------
@@ -146,7 +146,7 @@ test\test_regeln\test_regeln.cpp:85:test_TF22_kennzeichen_grenzwerte:PASS
 6 Tests 0 Failures 0 Ignored 
 OK
 
----------------- native:test_regeln [PASSED] Took 4.31 seconds ----------------
+---------------- native:test_regeln [PASSED] Took 4.53 seconds ----------------
 
 Processing test_schranke in native environment
 --------------------------------------------------------------------------------
@@ -179,14 +179,14 @@ test\test_schranke\test_schranke.cpp:287:test_nicht_erkannt_bleibt_stehen:PASS
 20 Tests 0 Failures 0 Ignored 
 OK
 
---------------- native:test_schranke [PASSED] Took 3.08 seconds ---------------
+--------------- native:test_schranke [PASSED] Took 4.12 seconds ---------------
 
 =================================== SUMMARY ===================================
 Environment    Test             Status    Duration
 -------------  ---------------  --------  ------------
-native         test_ablauf      PASSED    00:00:01.911
-native         test_http_kasse  PASSED    00:00:03.661
-native         test_kasse       PASSED    00:00:06.173
-native         test_regeln      PASSED    00:00:04.310
-native         test_schranke    PASSED    00:00:03.079
-================= 83 test cases: 83 succeeded in 00:00:19.133 =================
+native         test_ablauf      PASSED    00:00:03.723
+native         test_http_kasse  PASSED    00:04:10.627
+native         test_kasse       PASSED    00:00:06.254
+native         test_regeln      PASSED    00:00:04.530
+native         test_schranke    PASSED    00:00:04.124
+================= 83 test cases: 83 succeeded in 00:04:29.257 =================

@@ -80,4 +80,4 @@ tests/schnittstelle/test_kasse_api.py::test_S53_reset_ergibt_bekannten_zustand P
 tests/schnittstelle/test_kasse_api.py::test_S54_haengender_client_blockiert_nicht PASSED [100%]
 
 - generated xml file: C:\Users\Admin\OneDrive - sluz\Dokumente\GitHub\parkhaus-schnittstellen\docs\testlauf\server-pytest.xml -
-============================= 74 passed in 15.11s =============================
+============================= 74 passed in 4.58s ==============================
