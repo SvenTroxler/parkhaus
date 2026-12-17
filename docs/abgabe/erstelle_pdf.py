@@ -213,7 +213,7 @@ def protokoll(daten, gruppen):
         z.append("**Nicht alle Testfälle bestanden** – siehe Status NOK und Kapitel 7.")
     z += ["", "Zwei Testfälle schlugen bei der Entwicklung fehl und führten zu Korrekturen, bevor dieser Testlauf "
           "durchgeführt wurde: **S-23** (Bezahlen per GET, Fehler in der Kasse, A-2) und **S-54** (hängende "
-          "Verbindung, Fehler im Simulator, A-8). Nicht Teil dieses Testlaufs ist der Betrieb mit zwei echten Picos über WLAN (Kap. 7)."]
+          "Verbindung, Fehler im Simulator, A-8). Nicht Teil dieses Testlaufs ist der Betrieb mit zwei echten Picos über WLAN (vorbereitet in Kap. 6.5)."]
     return "\n".join(z)
 
 
@@ -266,7 +266,7 @@ h3 { font-size: 11.5pt; color: #1d3557; margin-top: 6mm; break-after: avoid; }
 h4 { font-size: 10.5pt; margin-top: 5mm; break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 8.3pt; }
 td:first-child { white-space: nowrap; }
-thead:has(th:empty:first-child + th:empty:last-child) { display: none; }
+thead:not(:has(th:not(:empty))) { display: none; }
 th, td { border: 1px solid #c8ccd2; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
 th { background: #e8eef5; }
 tr { break-inside: avoid; }
@@ -281,12 +281,23 @@ pre code { background: none; padding: 0; font-size: 7.8pt; }
 """
 
 
-def main():
-    md = baue_markdown()
+def seitenzahlen(pdf, kapitel):
+    """Seite, auf der die Kapitelueberschrift steht (ab Seite 2, Seite 1 ist das Inhaltsverzeichnis)."""
+    import pymupdf
+    d = pymupdf.open(pdf)
+    seiten = {}
+    for i in range(1, d.page_count):
+        zeilen = [z.strip() for z in d[i].get_text().splitlines()]
+        for k in kapitel:
+            if k not in seiten and k in zeilen:
+                seiten[k] = str(i + 1)
+    d.close()
+    return seiten
+
+
+def drucke(md, html_datei, pdf_datei):
     inhalt = markdown.markdown(md, extensions=["tables", "fenced_code", "md_in_html"])
     doc = f"<!DOCTYPE html><html lang='de-CH'><head><meta charset='utf-8'><title>{NAME}</title><style>{CSS}</style></head><body>{inhalt}</body></html>"
-    html_datei = ABGABE / f"{NAME}.html"
-    pdf_datei = ABGABE / f"{NAME}.pdf"
     html_datei.write_text(doc, encoding="utf-8")
     for browser in [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
                     r"C:\Program Files\Google\Chrome\Application\chrome.exe"]:
@@ -294,7 +305,17 @@ def main():
             subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
                             f"--print-to-pdf={pdf_datei}", html_datei.as_uri()], check=True, capture_output=True)
             break
-    print(pdf_datei)
+
+
+def main():
+    md = baue_markdown()
+    html_datei = ABGABE / f"{NAME}.html"
+    pdf_datei = ABGABE / f"{NAME}.pdf"
+    kapitel = re.findall(r"\{\{SEITE:(.+?)\}\}", md)
+    drucke(re.sub(r"\{\{SEITE:.+?\}\}", "00", md), html_datei, pdf_datei)       # 1. Durchgang
+    seiten = seitenzahlen(pdf_datei, kapitel)
+    drucke(re.sub(r"\{\{SEITE:(.+?)\}\}", lambda m: seiten.get(m.group(1), "?"), md), html_datei, pdf_datei)
+    print(pdf_datei, list(seiten.values()))
 
 
 if __name__ == "__main__":

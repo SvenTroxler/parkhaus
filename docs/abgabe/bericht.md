@@ -27,14 +27,17 @@
 
 **Inhalt**
 
-1. Ausgangslage
-2. Spezifikation der Schnittstelle Schranke ↔ Kasse
-3. Testfälle Server-Seite (Kasse)
-4. Testfälle Client-Seite (Schranke)
-5. Werkzeuge, Ausführung und Auszüge aus dem Testcode
-6. Testprotokoll
-7. Gefundene Fehler und Abweichungen
-8. Fazit
+| | | |
+|---|---|--:|
+| 1 | Ausgangslage | {{SEITE:1 Ausgangslage}} |
+| 2 | Spezifikation der Schnittstelle Schranke ↔ Kasse | {{SEITE:2 Spezifikation der Schnittstelle Schranke ↔ Kasse}} |
+| 3 | Testfälle Server-Seite (Kasse) | {{SEITE:3 Testfälle Server-Seite (Kasse)}} |
+| 4 | Testfälle Client-Seite (Schranke) | {{SEITE:4 Testfälle Client-Seite (Schranke)}} |
+| 5 | Werkzeuge, Ausführung und Auszüge aus dem Testcode | {{SEITE:5 Werkzeuge, Ausführung und Auszüge aus dem Testcode}} |
+| 6 | Testprotokoll | {{SEITE:6 Testprotokoll}} |
+| 7 | Gefundene Fehler und Abweichungen | {{SEITE:7 Gefundene Fehler und Abweichungen}} |
+| 8 | Fazit | {{SEITE:8 Fazit}} |
+| 9 | Abgleich mit dem Auftrag | {{SEITE:9 Abgleich mit dem Auftrag}} |
 
 </div>
 
@@ -170,6 +173,19 @@ Sechs Arten von Störungen – die Schranke bleibt immer zu:
 
 {{PROTOKOLL}}
 
+### 6.5 Test mit zwei echten Picos (vorbereitet, noch nicht durchgeführt)
+
+Der Testlauf in 6.1 bis 6.4 lief ohne Hardware. Für den Betrieb mit zwei Picos über WLAN haben wir die folgenden Testfälle vorbereitet. Sie werden nachgeholt, sobald zwei Pico W mit Servos gleichzeitig zur Verfügung stehen. Aufbau: Kassen-Pico mit `pio run -e pico -t upload`, Schranken-Pico mit `pio run -e pico_schranke -t upload`, Laptop im WLAN `Parkhaus-Troxler-Traut`.
+
+| ID | Testfall | Bezug | Erwartet | Tatsächlich | Status |
+|---|---|---|---|---|:-:|
+| H-01 | Server-Tests gegen den Kassen-Pico (`KASSE_URL=http://192.168.42.1`) | Kap. 3 | alle 74 Ausführungen OK, Antwortzeit < 1 s | – | offen |
+| H-02 | Schranken-Pico startet und verbindet sich mit dem WLAN des Kassen-Picos | 2.1 | Einfahrt zeigt „Willkommen – bitte vorfahren“ | – | offen |
+| H-03 | Einfahrt `ZH 123456` an der Schranke | 2.5.3 | Schranke öffnet, Fahrzeug erscheint in der Kasse (`/kasse`) | – | offen |
+| H-04 | Ausfahrt ohne Bezahlung, danach bezahlen und erneut ausfahren | 2.5.1, 2.5.4 | zuerst zu mit „Bitte zuerst an der Kasse bezahlen“, nach der Zahlung offen, Fahrzeug ausgetragen | – | offen |
+| H-05 | Kassen-Pico ausschalten, dann Ausfahrt (TF-16) | 2.7 | Schranke bleibt zu, „Störung – Kasse nicht erreichbar“ nach höchstens 4 s | – | offen |
+| H-06 | Kassen-Pico wieder einschalten, Ausfahrt nach 15 s erneut | 2.7 | Schranke öffnet wieder normal | – | offen |
+
 ## 7 Gefundene Fehler und Abweichungen
 
 Gefunden haben wir die Punkte beim **Spezifizieren** (S) und beim **Testen** (T). „Vorher“ bezeichnet den Stand vor dieser Aufgabe (Branch `refactoring`).
@@ -191,7 +207,9 @@ Gefunden haben wir die Punkte beim **Spezifizieren** (S) und beim **Testen** (T)
 
 **Im finalen Testlauf** (Kap. 6) entsprachen Kasse und Schranke der Spezifikation: keine offenen Abweichungen.
 
-**Nicht getestet** wurde die Übertragung über echtes WLAN zwischen zwei Picos: Der Server wurde mit dem Simulator getestet (gleiche Kassen-Logik und Kassen-API, aber anderer HTTP-Server als der WebServer des Pico), `PicoHttpClient` (HTTPClient des Pico) nur gebaut. Die Server-Tests lassen sich mit `KASSE_URL` unverändert gegen den Pico ausführen; das ist der nächste Schritt.
+**Nicht getestet** wurde die Übertragung über echtes WLAN zwischen zwei Picos: Der Server wurde mit dem Simulator getestet (gleiche Kassen-Logik und Kassen-API, aber anderer HTTP-Server als der WebServer des Pico), `PicoHttpClient` (HTTPClient des Pico) nur gebaut. Die Server-Tests lassen sich mit `KASSE_URL` unverändert gegen den Pico ausführen; die Testfälle dafür sind in Kap. 6.5 vorbereitet.
+
+**Gegenseitig testen (optional):** Den Austausch der Spezifikation mit einer anderen Gruppe haben wir nicht durchgeführt. Damit eine andere Gruppe unsere Kasse testen kann, genügen Kapitel 2 und der Kassen-Simulator (`tools/kassen-simulator`), der ohne Pico auf jedem PC läuft.
 
 ## 8 Fazit
 
@@ -206,3 +224,27 @@ Durch die Schnittstellentests **neu entdeckt** wurden vor allem:
 Bewährt hat sich die Trennung aus dem Tipp der Aufgabe: Weil das Auswerten der Antwort (`werteBezahltAus()` usw.) vom HTTP-Aufruf getrennt ist, konnten wir **jede denkbare Antwort** der Kasse – auch Timeouts und kaputtes JSON – ohne WLAN in Millisekunden testen. Ebenso hat sich ausgezahlt, dass Pico und Simulator denselben `KassenApi`-Code verwenden: Die Black-Box-Tests prüfen damit die echte Logik, nicht eine Nachbildung.
 
 Was die Tests nicht ersetzen: einen Lauf mit zwei echten Picos über WLAN (Antwortzeiten, Verbindungsabbrüche). Dafür sind die Server-Tests vorbereitet (`KASSE_URL`).
+
+## 9 Abgleich mit dem Auftrag
+
+| Verlangt im Auftrag A07-01 | Erfüllt in |
+|---|---|
+| Gruppenmitglieder, Mitwirkung erkennbar | Deckblatt |
+| Spezifikation: URL und Methode, Parameter/Body (Format, Typ, Pflicht, erlaubte Werte) | 2.1, 2.3, 2.5 |
+| Spezifikation: Response-Body mit allen Feldern und Datentypen, Statuscodes und Fehlerantworten, Beispiele | 2.2, 2.4, 2.5 |
+| Verhalten der Schranke bei allen Antworten festgelegt (zu? Fehleranzeige? Wiederholung?) | 2.7 |
+| Server: Positivtests (bezahlt, eingefahren aber nicht bezahlt) | S-01 – S-07 |
+| Server: Negativtests (unbekannt, fehlender/leerer Parameter, falsche Methode, unbekannte URL, ungültiges JSON) | S-10 – S-23 |
+| Server: Grenzwerte (langes Kennzeichen, Sonderzeichen/Umlaute, Gross-/Kleinschreibung, Leerzeichen) | S-30 – S-35 |
+| Server: Format (Content-Type, alle Felder, Datentypen `true` statt `"true"`) | S-40 – S-44 |
+| Server: Robustheit (viele Anfragen, Anfrage während einer Bezahlung) | S-50 – S-54 |
+| Server: wiederholbar, bekannter Ausgangszustand | Kap. 3, `POST /api/v1/test/reset` |
+| Client: `bezahlt: true/false`, Fehlercodes 400/404/500, kein JSON / Feld fehlt, Timeout / nicht erreichbar | C-01 – C-13, C-40 – C-49 |
+| Client: Auswerten vom HTTP-Aufruf getrennt, Tests ohne WLAN | Kap. 1, 4, 5.4 |
+| Werkzeug und Anleitung zur Ausführung | 5.1, 5.2 |
+| Auszüge aus dem Testcode beider Seiten | 5.3, 5.4 |
+| Testprotokoll: Datum, Version, Tester, erwartet/tatsächlich/Status, Zusammenfassung | 6.1 – 6.4 |
+| Gefundene Fehler und Abweichungen, Umgang damit | 7 |
+| Fazit: was vorher unentdeckt war | 8 |
+| Gegenseitig testen (optional) | nicht durchgeführt, siehe 7 |
+

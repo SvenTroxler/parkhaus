@@ -164,6 +164,13 @@ HTTP/1.1 200 OK
 
 Nur wenn die Kasse im **Testmodus** läuft (`TESTMODUS` in `include/config.h`, im Simulator immer). Entfernt alle Fahrzeuge. Antwort 200: `{"ok":true,"frei":3}`. Ohne Testmodus: 404 `nicht_gefunden`.
 
+```http
+POST /api/v1/test/reset HTTP/1.1
+
+HTTP/1.1 200 OK
+{"ok":true,"frei":3}
+```
+
 #### 2.5.6 Bestehende Endpunkte der Kassen-Weboberfläche
 
 Nicht Teil der Schranken-Schnittstelle, werden aber von den Tests zum Herstellen von Testdaten benutzt. Sie liefern aus Kompatibilität mit der Webseite immer Status 200 mit `{"ok":true,…}` bzw. `{"ok":false,"grund":…}`.
@@ -172,6 +179,13 @@ Nicht Teil der Schranken-Schnittstelle, werden aber von den Tests zum Herstellen
 |---|---|---|---|
 | `POST` | `/api/zahlen` | `kz`, `art` = `kreditkarte`\|`twint`, `ergebnis` = `ok`\|`fehler` | `{"ok":true,"betrag":400}` |
 | `POST` | `/api/test/einfahrtszeit` (Testmodus) | `kz`, `minuten` | `{"ok":true}` |
+
+```http
+POST /api/zahlen?kz=ZH%20123456&art=twint&ergebnis=ok HTTP/1.1
+
+HTTP/1.1 200 OK
+{"ok":true,"betrag":200}
+```
 
 Andere Methoden → 405 (`Allow: POST`).
 

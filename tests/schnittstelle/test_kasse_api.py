@@ -379,7 +379,7 @@ def test_S44_datentypen_frei_einfahrt_ausfahrt(api):
 # ===========================================================================
 def test_S50_viele_anfragen_nacheinander(api):
     """200 Anfragen kurz nacheinander (Spez. 2.6)
-    Erwartet: alle 200, alle Antworten korrekt"""
+    Erwartet: alle 200, alle Antworten korrekt, im Mittel < 100 ms pro Anfrage"""
     api.einfahren(KZ)
     start = time.time()
     fehler = 0
@@ -388,8 +388,10 @@ def test_S50_viele_anfragen_nacheinander(api):
         if r.status_code != 200 or r.json()["bezahlt"] is not False:
             fehler += 1
     dauer = time.time() - start
-    api.verlauf.append(f"200x GET /api/v1/bezahlt -> {200 - fehler}x korrekt in {dauer:.2f} s")
+    api.verlauf.append(f"200x GET /api/v1/bezahlt -> {200 - fehler}x korrekt in {dauer:.2f} s "
+                       f"(Mittel {dauer * 1000 / 200:.0f} ms)")
     assert fehler == 0
+    assert dauer / 200 < 0.1
 
 
 def test_S51_parallele_anfragen(api):
